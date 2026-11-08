@@ -4,12 +4,18 @@
 #define LIGHT_DAY vec3(0.82, 0.78, 0.70)
 #define LIGHT_NIGHT vec3(0.225, 0.24, 0.50)
 
-#define AMBIENT_LIGHT vec3(.15)
+#define AMBIENT_LIGHT vec3(.05)
 
 #define BLOCK_LIGHT_CONTRAST .3
 
 #define DAY_SHADOW_STRENGTH .4
 #define NIGHT_SHADOW_STRENGTH .6
+
+#define NIGHT_VISION_TINT vec3(.7,.75,.7)
+
+#define SHADOW_SAMPLE_RANGE 4
+
+#define BRIGHTNESS 1.3
 
 const float sunPathRotation = -45;
 
@@ -18,6 +24,7 @@ in vec2 texCoord;
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform sampler2D colortex2;
+uniform sampler2D depthtex1;
 uniform sampler2D depthtex2;
 uniform sampler2D shadowtex0;
 uniform sampler2D shadowcolor0;
@@ -33,18 +40,18 @@ layout(location = 0) out vec4 fragColor;
 
 #include "/lib/space_transform.glsl"
 
-
-
 void main() {
-    
+
     vec4 textureColor = texture(colortex0, texCoord);
 
     vec2 surfaceLight = texture(colortex1, texCoord).xy;
 
     vec3 surfaceNormal = normalize(texture(colortex2, texCoord).xyz*2.-1.);
 
+    float sceneDepthFull = texture(depthtex1, texCoord).r;
     float sceneDepth = texture(depthtex2, texCoord).r;
-    if (sceneDepth >= 1.) {
+
+    if (sceneDepth > 1.) {
         fragColor = textureColor;
         return;
     }
@@ -58,11 +65,17 @@ void main() {
     float currentCycle = isDay ? dayCycle : nightCycle;
 
     vec3 directLight = max( 0.1, smoothstep(-0.05,0.3,currentCycle) ) * ( isDay ? LIGHT_DAY : LIGHT_NIGHT ) * surfaceLight.y;
+    directLight = mix(directLight,NIGHT_VISION_TINT,nightVision);
     vec3 ambientLight = AMBIENT_LIGHT;
 
     float blockLightContrastDay = smoothstep(BLOCK_LIGHT_CONTRAST,.1,max(0,dayCycle));
     float blockLightStrength = mix(1.,blockLightContrastDay,surfaceLight.y);
     vec3 blockLight = BLOCK_LIGHT_COLOR * surfaceLight.x * blockLightStrength;
+
+    if (sceneDepthFull < sceneDepth - 0.0001) {
+        fragColor = vec4(textureColor.rgb * ( directLight + ambientLight + blockLight ),1.);
+        return;
+    }
 
     vec3 viewPos = screenToViewPos(texCoord,sceneDepth);
     vec3 feetPlayerPos = (gbufferModelViewInverse * vec4(viewPos,1.)).xyz;
@@ -75,6 +88,7 @@ void main() {
     vec3 shadowNdcPos = shadowClipPos.xyz / shadowClipPos.w;
     vec3 shadowScreenPos = shadowNdcPos * .5 + .5;
     float rawShadow = step(shadowScreenPos.z, texture(shadowtex0,shadowScreenPos.xy).r);
+    
     float shadowStrength = isDay ? DAY_SHADOW_STRENGTH : NIGHT_SHADOW_STRENGTH;
     float ndlFactor = smoothstep(0., .6, ndl);
     float lit = rawShadow * ndlFactor;
@@ -83,6 +97,6 @@ void main() {
     
     vec3 finalLight = directLight * finalShadow + ambientLight + blockLight;
 
-    fragColor.rgb = textureColor.rgb * finalLight;
+    fragColor = vec4(textureColor.rgb * finalLight * BRIGHTNESS,1.);
 
 }
