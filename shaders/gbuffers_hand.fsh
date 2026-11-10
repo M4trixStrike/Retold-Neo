@@ -11,7 +11,8 @@ in vec2 lightCoord;
 in vec4 vertexColor;
 in vec3 surfaceNormal;
 uniform float alphaTestRef;
-uniform float eyeBrightnessSmooth;
+uniform int heldBlockLightValue;
+uniform int heldBlockLightValue2;
 
 uniform sampler2D colortex0;
 
@@ -22,13 +23,17 @@ layout(location = 2) out vec4 terrainNormalData;
 
 void main() {
 
+    vec2 lm = lightCoord.xy;
+    float held = float(max(heldBlockLightValue, heldBlockLightValue2));
+    lm.x = max(lm.x,held);
+
     vec4 textureColor = texture(colortex0, texCoord);
 
     if(textureColor.a < alphaTestRef) discard;
 
     fragColor = textureColor * vertexColor;
 
-    handLightData.xy = lightCoord.xy;
+    handLightData.xy = lm;
 
     terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
     

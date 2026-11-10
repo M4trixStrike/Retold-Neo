@@ -4,6 +4,7 @@ out vec2 texCoord;
 out vec2 lightCoord;
 out vec4 vertexColor;
 out vec3 surfaceNormal;
+out vec3 viewPos;
 
 void main() {
 
@@ -13,4 +14,5 @@ void main() {
     vertexColor = gl_Color;
 
     surfaceNormal = gl_NormalMatrix * gl_Normal;
+    viewPos = (gl_ModelViewMatrix * gl_Vertex).xyz;
 }   
