@@ -1,6 +1,6 @@
 #version 330 compatibility
 
-#define BLOCK_LIGHT_COLOR vec3(0.8, 0.6, 0.18)
+#define BLOCK_LIGHT_COLOR vec3(0.7, 0.5, 0.18)
 #define LIGHT_DAY vec3(0.82, 0.78, 0.70)
 #define LIGHT_NIGHT vec3(0.225, 0.24, 0.50)
 
@@ -18,7 +18,7 @@
 
 #define BRIGHTNESS 1.3
 
-#define SHADOW_NORMAL_OFFSET_STRENGTH 0.05
+#define SHADOW_NORMAL_OFFSET_STRENGTH 0.09
 
 // #define LIGHT_DEBUG
 #define LIGHT_DEBUG_MODE 0
