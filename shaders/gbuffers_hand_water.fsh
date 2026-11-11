@@ -1,33 +1,27 @@
 #version 330 compatibility
 
-/*
-    const int colortex3Format = RGBA16F;
-*/
-
-#define IS_LIGHT_SOURCE 10001
-
 in vec2 texCoord;
 in vec2 lightCoord;
 in vec4 vertexColor;
 in vec3 surfaceNormal;
-uniform float alphaTestRef;
-uniform int heldBlockLightValue;
-uniform int heldBlockLightValue2;
 
 uniform sampler2D colortex0;
 
-/* RENDERTARGETS: 0,1,2 */
-layout(location = 0) out vec4 fragColor;
-layout(location = 1) out vec4 handLightData;
-layout(location = 2) out vec4 terrainNormalData;
+#include "/lib/gamma.glsl"
+
+/* RENDERTARGETS: 4,5,6 */
+layout(location = 0) out vec4 translucentColor;
+layout(location = 1) out vec4 translucentLight;
+layout(location = 2) out vec4 translucentNormal;
 
 void main() {
 
-    vec4 textureColor = texture(colortex0, texCoord);
+    vec4 albedo = texture(colortex0, texCoord) * vertexColor;
 
-    fragColor = textureColor * vertexColor;
+    if(albedo.a < .1) discard;
 
-    handLightData.xyz = vec3(lightCoord.xy,1.);
-    terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
-    
+    translucentColor = vec4(toLinear(albedo.rgb), albedo.a);
+    translucentLight = vec4(lightCoord.xy, 0., .5); 
+    translucentNormal = vec4(normalize(surfaceNormal)*.5+.5, 1.);
+
 }

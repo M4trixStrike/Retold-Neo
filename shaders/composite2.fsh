@@ -4,8 +4,10 @@
 #define WATER_DEBUG_MODE 0
 
 in vec2 texCoord;
-
+uniform sampler2D depthtex0;
+uniform sampler2D depthtex1;
 uniform sampler2D colortex0;
+uniform sampler2D colortex1;
 uniform sampler2D colortex3;
 uniform sampler2D lightmap;
 
@@ -43,7 +45,10 @@ void main() {
     vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
     float NdotL = dot(worldUp,waterSurfaceNormal);
     
-    // fragColor.rgb = textureColor;
-    fragColor.rgb = vec3(1.);
+    if(NdotL <= 0.) {
+        fragColor.rgb = vec3(1.);
+        return;
+    }  
 
+    fragColor.rgb = textureColor;
 }

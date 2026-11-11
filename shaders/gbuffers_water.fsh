@@ -1,9 +1,5 @@
 #version 330 compatibility
 
-/*
-    const int colortex0Format = RGBA16F;
-*/
-
 #define WATER_ID 10001
 
 in vec2 texCoord;
@@ -13,34 +9,29 @@ flat in int blockId;
 in vec3 surfaceNormal;
 
 uniform sampler2D colortex0;
-uniform sampler2D lightmap;
 
-/* RENDERTARGETS: 0,1,2,3 */
-layout(location = 0) out vec4 fragColor;
-layout(location = 1) out vec4 terrainLightData;
-layout(location = 2) out vec4 terrainNormalData;
-layout(location = 3) out vec4 waterSurfaceInfo;
+#include "/lib/gamma.glsl"
+
+/* RENDERTARGETS: 3,4,5,6 */
+layout(location = 0) out vec4 waterSurfaceInfo;  
+layout(location = 1) out vec4 translucentColor;  
+layout(location = 2) out vec4 translucentLight;   
+layout(location = 3) out vec4 translucentNormal;
 
 void main() {
 
-    if(blockId == WATER_ID){
+    bool isWater = blockId == WATER_ID;
 
-        vec4 textureColor = texture(colortex0, texCoord);
-        vec4 lightColor = texture(lightmap, lightCoord);
-        fragColor = textureColor * lightColor * vertexColor;
-        fragColor.a = .5;
-        terrainLightData = vec4(lightCoord.xy, 1., 0.);
-        waterSurfaceInfo = vec4(surfaceNormal*.5+.5,1.);
-        terrainNormalData = vec4(surfaceNormal*.5+.5,0.);
-        return;
+    vec4 albedo = texture(colortex0, texCoord) * vertexColor;
+    if(isWater) albedo.a = .3;
 
-    }
-    else waterSurfaceInfo.a = 0.;
+    if(albedo.a < .1) discard;
 
-    vec4 textureColor = texture(colortex0, texCoord);
-    vec4 lightColor = texture(lightmap, lightCoord);
-    fragColor = textureColor * vertexColor;
-    terrainLightData.xyz = vec3(lightCoord.xy,1.);
-    terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
+    vec3 normal = normalize(surfaceNormal);
+
+    translucentColor = vec4(toLinear(albedo.rgb), albedo.a);
+    translucentLight = vec4(lightCoord.xy, isWater ? 1. : 0., 1.);
+    translucentNormal = vec4(normal*.5+.5, 1.);
+    waterSurfaceInfo = isWater ? vec4(normal*.5+.5, 1.) : vec4(0.);
 
 }

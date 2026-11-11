@@ -28,14 +28,13 @@ void main() {
     float heldLight = clamp((held - dist) / 15.0, 0.0, 1.0);
     lm.x = max(lm.x, heldLight);
 
-
     vec4 textureColor = texture(colortex0, texCoord);
 
     if(textureColor.a < alphaTestRef) discard;
 
     fragColor = textureColor * vertexColor;
 
-    terrainLightData.xy = lm;
+    terrainLightData = vec4(lm, 0., 1.);
 
     terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
     

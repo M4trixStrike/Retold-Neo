@@ -20,4 +20,12 @@ vec3 screenToViewPos(vec2 uv, float depth){
 
 }
 
+vec3 viewToScreenPos(vec3 viewPos){
+
+    vec3 ndcPos = projectAndDivide(gbufferProjection,viewPos);
+    vec3 screenPos = ndcPos * .5 + .5;
+    return screenPos;
+
+}
+
 #endif
