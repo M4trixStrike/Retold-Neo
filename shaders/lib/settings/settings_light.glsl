@@ -1,0 +1,22 @@
+#define BLOCK_LIGHT_COLOR vec3(0.8, 0.6, 0.28)
+#define LIGHT_DAY vec3(0.82, 0.78, 0.70)
+#define LIGHT_NIGHT vec3(0.225, 0.24, 0.50)
+
+#define AMBIENT_LIGHT vec3(.05)
+
+#define BLOCK_LIGHT_CONTRAST .3
+
+#define DAY_SHADOW_STRENGTH .3
+#define NIGHT_SHADOW_STRENGTH .6
+
+#define NIGHT_VISION_TINT vec3(.7,.75,.7)
+
+#define VOGEL_DISK_SAMPLES 16
+#define SHADOW_RESOLUTION 2048
+
+#define BRIGHTNESS 1.3
+
+#define SHADOW_NORMAL_OFFSET_STRENGTH 0.09
+
+// #define LIGHT_DEBUG
+#define LIGHT_DEBUG_MODE 0 // [0 1 2 3 ]

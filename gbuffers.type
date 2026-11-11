@@ -1,2 +1,3 @@
 colortex1 - terrain light data
 colortex2 - terrain normal data
+colortex3 - water normal data + is water flag in alpha channel

@@ -25,12 +25,9 @@ void main() {
 
     vec4 textureColor = texture(colortex0, texCoord);
 
-    if(textureColor.a < alphaTestRef) discard;
-
     fragColor = textureColor * vertexColor;
 
-    handLightData.xy = lightCoord.xy;
-
+    handLightData.xyz = vec3(lightCoord.xy,1.);
     terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
     
 }
