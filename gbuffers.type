@@ -1,6 +1,6 @@
-colortex1 - opaque light data (lightmap xy)
+colortex1 - opaque light data (lightmap xy), water depth info (z)
 colortex2 - opaque normal data
 colortex3 - water normal data + is water flag in alpha channel
-colortex4 - translucent colour (linear, alpha blended, rgb premultiplied by coverage)
+colortex4 - translucent colour 
 colortex5 - translucent light data (lightmap xy, z = is water, w = 1 world / 0.5 hand)
 colortex6 - translucent normal data

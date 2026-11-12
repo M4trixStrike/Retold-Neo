@@ -15,5 +15,5 @@ void main() {
     vec4 textureColor = texture(colortex0, texCoord);
     vec4 lightColor = texture(lightmap, lightCoord);
     fragColor = textureColor * lightColor * vertexColor;
-    lightData = vec4(0.);
+    lightData.xy = vec2(0.);
 }

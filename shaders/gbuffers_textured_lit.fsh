@@ -34,7 +34,7 @@ void main() {
 
     fragColor = textureColor * vertexColor;
 
-    terrainLightData = vec4(lm, 0., 1.);
+    terrainLightData.xy = lm;
 
     terrainNormalData = vec4(surfaceNormal*.5+.5,1.);
     
