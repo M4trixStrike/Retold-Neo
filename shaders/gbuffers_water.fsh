@@ -4,12 +4,13 @@
     const int colortex7Format = RGBA32F;
 */
 
-#define NORMALS_A_SCALE .02
-#define NORMALS_A_STRENGTH .6
+#define NORMALS_A_SCALE .05
+#define NORMALS_A_STRENGTH .35
 #define NORMALS_A_SPEED vec2(.05,.01)
-#define NORMALS_B_SCALE .4
-#define NORMALS_B_STRENGTH .02
-#define NORMALS_B_SPEED vec2(-.09,.07)
+
+#define NORMALS_B_SCALE .01
+#define NORMALS_B_STRENGTH .15
+#define NORMALS_B_SPEED vec2(-.008,.01)
 
 
 #define WATER_ID 10001
@@ -25,7 +26,6 @@ in vec3 worldPos;
 uniform sampler2D colortex0;
 uniform sampler2D water_normals_a;
 uniform sampler2D water_normals_b;
-uniform sampler2D water_normals_c;
 
 uniform float frameTimeCounter;
 
