@@ -3,11 +3,16 @@
 #define RAY_MARCH_STEP_SIZE 0.5
 #define RAY_MARCH_STEP_AMOUNT 256
 
-#define SSR_FADE_X .5
-#define SSR_FADE_Y .5
+#define SSR_FADE_X .15
+#define SSR_FADE_Y .25
+
+#define F0 0.02
+
+#define MAX_BINARY_REFINES 8
+#define SSR_DEPTH .5
 
 // #define WATER_DEBUG
-#define WATER_DEBUG_MODE 0
+#define WATER_DEBUG_MODE 2
 
 in vec2 texCoord;
 uniform sampler2D depthtex2;
@@ -16,20 +21,23 @@ uniform sampler2D colortex7;
 uniform sampler2D colortex3;
 uniform sampler2D lightmap;
 
-uniform float far;
-uniform float near;
+uniform int isEyeInWater;
+uniform vec3 skyColor;
 
 layout(location = 0) out vec4 fragColor;
 
 #include "/lib/space_transform.glsl"
 
-float linearizeDepth(float d) {
-    return (2.0 * near * far) / (far + near - (2.0 * d - 1.0) * (far - near));
-}
 
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
+
+    if(isEyeInWater == 1){
+        // TODO: Water fog
+        fragColor.rgb = textureColor;
+        return;
+    }
 
     #ifdef WATER_DEBUG
 
@@ -40,6 +48,9 @@ void main() {
                 return;
             case 1:
                 fragColor.rgb = vec3(texture(colortex3,texCoord).a);
+                return;
+            case 2:
+                fragColor.rgb = vec3(pow(texture(depthtex2,texCoord).r,44.));
                 return;
 
         }
@@ -57,23 +68,31 @@ void main() {
     vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
     float NdotL = dot(worldUp,waterSurfaceNormal);
     
-    if(NdotL <= 0.) {
-        fragColor.rgb = vec3(1.);
-        return;
-    }  
+    // if(NdotL <= 0.) {
+    //     fragColor.rgb = vec3(1.);
+    //     return;
+    // }  
 
     float waterDepth = texture(colortex7,texCoord).x;
     vec3 viewPos = screenToViewPos(texCoord,waterDepth);
     vec3 viewDir = normalize(viewPos);
 
+    // ############################ FRESNEL ############################
+
+    float cosTheta = max(0., dot(waterSurfaceNormal,-viewDir));
+    float fresnel = F0 + ( 1. - F0 ) * pow(( 1. - cosTheta ),5.); 
+
+    // #################################################################
+
     vec3 reflectionVector = normalize(reflect(viewDir,waterSurfaceNormal));
 
     vec3 marchPoint = viewPos;
-    vec3 reflectionScreenUV;
+    vec3 lastMarchPoint = marchPoint;
     bool hasHit = false;
 
     for(int m = 0; m < RAY_MARCH_STEP_AMOUNT; m++){
 
+        lastMarchPoint = marchPoint;
         marchPoint += reflectionVector * RAY_MARCH_STEP_SIZE;
 
         vec3 marchScreenPos = viewToScreenPos(marchPoint);
@@ -84,22 +103,51 @@ void main() {
         marchScreenPos.z < 0 || marchScreenPos.z > 1.) break;
 
         if(marchScreenPos.z > realScreenDepth){
-            hasHit = true;
-            reflectionScreenUV = marchScreenPos;
-            break;
+
+            float sceneViewZ = screenToViewPos(marchScreenPos.xy, realScreenDepth).z;
+            float gap = sceneViewZ - marchPoint.z;
+
+            if(gap < SSR_DEPTH){
+                hasHit = true;
+                break;
+            }
+            
         }
 
     }
+
+    if(!hasHit){
+        fragColor.rgb = mix(textureColor,skyColor,fresnel);
+        return;
+    }
+
+    vec3 front = lastMarchPoint;
+    vec3 back = marchPoint;
+
+    for(int r = 0; r < MAX_BINARY_REFINES; r++){
+
+        vec3 midPoint = ( front + back ) / 2.;
+        vec3 midPointScreenUV = viewToScreenPos(midPoint);
+        float realDepthAtMidUV = texture(depthtex2,midPointScreenUV.xy).r;
+
+        if(midPointScreenUV.z > realDepthAtMidUV) back = midPoint;
+        else front = midPoint;
+
+    }
+
+    vec3 reflectionScreenUV = viewToScreenPos(back);
+    float realReflectionDepth = texture(depthtex2,reflectionScreenUV.xy).r;
 
     vec2 borderDist = min(reflectionScreenUV.xy,1.-reflectionScreenUV.xy);
     float fadeFactorX = smoothstep(.0,SSR_FADE_X,borderDist.x);
     float fadeFactorY = reflectionScreenUV.y > .5 ? smoothstep(.0,SSR_FADE_Y,borderDist.y) : 1.;
     float fadeFactor = min(fadeFactorX,fadeFactorY);
 
-    if(hasHit){
-        vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
-        fragColor.rgb = mix(textureColor,reflectionColor,fadeFactor);
-    }
-    else fragColor.rgb = textureColor;
+    vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
+    vec3 reflectionFresnel = mix(textureColor,reflectionColor,fresnel);
+    vec3 fallbackColor = mix(textureColor,skyColor,fresnel);
+    fragColor.rgb = mix(fallbackColor,reflectionFresnel,fadeFactor);
+
+
 
 }
