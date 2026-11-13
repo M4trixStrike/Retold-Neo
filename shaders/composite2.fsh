@@ -7,7 +7,6 @@
 #define SSR_FADE_Y .25
 
 #define F0 0.02
-#define FRESNEL_SCALE 0.8
 
 #define MAX_BINARY_REFINES 16
 #define SSR_DEPTH 3.
@@ -17,7 +16,13 @@
 
 #define SKY_COLOR vec3(0.,0.,1.);
 
+#define REFRACTION_STRENGTH 0.15;
+
+#define WATER_ABSORPTION 0.12
+#define DEEP_WATER_COLOR vec3(.02,.10,.14)
+
 in vec2 texCoord;
+uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
 uniform sampler2D colortex0;
 uniform sampler2D colortex7;
@@ -38,7 +43,6 @@ void main() {
     vec3 linearSkyColor = toLinear(skyColor);
 
     if(isEyeInWater == 1){
-        // TODO: Water fog
         fragColor.rgb = textureColor;
         return;
     }
@@ -80,9 +84,27 @@ void main() {
 
     float cosTheta = max(0., dot(waterSurfaceNormal,-viewDir));
     float fresnel = F0 + ( 1. - F0 ) * pow(( 1. - cosTheta ),5.); 
-    fresnel *= FRESNEL_SCALE;
 
-    // #################################################################
+    // ############################ REFRACTION ############################
+
+    vec2 refractionOffset = (waterSurfaceNormal.xy - worldUp.xy) * REFRACTION_STRENGTH;
+    vec2 refractedUV = clamp(texCoord + refractionOffset, 0., 1.);
+    float refractedSceneDepth = texture(depthtex2,refractedUV).r;
+    if(refractedSceneDepth <= texture(depthtex0,texCoord).r) refractedUV = texCoord;
+
+    textureColor = texture(colortex0,refractedUV).rgb;
+
+    // ############################ BEER - LAMBERT ############################
+
+    float thickness = 9999.;
+
+    if(refractedSceneDepth < 1.)
+        thickness = length(screenToViewPos(refractedUV,refractedSceneDepth) - viewPos);
+
+    float absorb = 1. - exp(-thickness * WATER_ABSORPTION);
+
+    textureColor = mix(textureColor,toLinear(DEEP_WATER_COLOR),absorb);
+    
 
     vec3 reflectionVector = normalize(reflect(viewDir,waterSurfaceNormal));
 
@@ -144,7 +166,7 @@ void main() {
     float fadeFactor = min(fadeFactorX,fadeFactorY);
 
     vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
-    vec3 reflectionFresnel = mix(textureColor,reflectionColor,min(fresnel,1.));
+    vec3 reflectionFresnel = mix(textureColor,reflectionColor,fresnel-.1);
     vec3 fallbackColor = mix(textureColor,linearSkyColor,fresnel);
     fragColor.rgb = mix(fallbackColor,reflectionFresnel,fadeFactor);
 

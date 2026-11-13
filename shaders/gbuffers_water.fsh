@@ -5,12 +5,12 @@
 */
 
 #define NORMALS_A_SCALE .05
-#define NORMALS_A_STRENGTH .35
+#define NORMALS_A_STRENGTH .15
 #define NORMALS_A_SPEED vec2(.05,.01)
 
-#define NORMALS_B_SCALE .01
+#define NORMALS_B_SCALE .03
 #define NORMALS_B_STRENGTH .15
-#define NORMALS_B_SPEED vec2(-.008,.01)
+#define NORMALS_B_SPEED vec2(-.009,.01)
 
 
 #define WATER_ID 10001
@@ -65,7 +65,7 @@ void main() {
             mat3 TBN = mat3(tangent,bitangent,normal);
             
             vec3 blendedNoise = normalize(
-                decodedNormal1 +
+                decodedNormal1 + 
                 decodedNormal2
             );
 
