@@ -4,15 +4,6 @@
     const int colortex7Format = RGBA32F;
 */
 
-#define NORMALS_A_SCALE .05
-#define NORMALS_A_STRENGTH .15
-#define NORMALS_A_SPEED vec2(.05,.01)
-
-#define NORMALS_B_SCALE .03
-#define NORMALS_B_STRENGTH .15
-#define NORMALS_B_SPEED vec2(-.009,.01)
-
-
 #define WATER_ID 10001
 
 in vec2 texCoord;
@@ -31,6 +22,7 @@ uniform float frameTimeCounter;
 
 #include "/lib/gamma.glsl"
 #include "/lib/matrices.glsl"
+#include "/lib/settings/settings_water.glsl"
 
 /* RENDERTARGETS: 3,4,5,6,7 */
 layout(location = 0) out vec4 waterSurfaceInfo;  

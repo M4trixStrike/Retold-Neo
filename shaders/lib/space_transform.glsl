@@ -2,7 +2,6 @@
 #define SPACE_TRANSFORM_GLSL
 
 #include "/lib/matrices.glsl"
-#include "/lib/distort.glsl"
 
 vec3 projectAndDivide(mat4 projectionMatrix, vec3 positon){
 

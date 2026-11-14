@@ -19,8 +19,6 @@ uniform sampler2D shadowtex0;
 uniform sampler2D shadowtex1;
 
 uniform vec3 shadowLightPosition;
-uniform vec3 sunPosition;
-uniform vec3 moonPosition;
 uniform float nightVision;
 
 uniform vec3 cameraPosition;
@@ -30,24 +28,8 @@ layout(location = 0) out vec4 fragColor;
 #include "/lib/space_transform.glsl"
 #include "/lib/settings/settings_light.glsl"
 #include "/lib/gamma.glsl"
-
-struct SkyState {
-    bool isDay;
-    float dayCycle;
-    float currentCycle;
-};
-
-SkyState getSkyState(){
-
-    SkyState sky;
-    vec3 worldUp = gbufferModelView[1].xyz;
-    sky.dayCycle = dot(normalize(sunPosition), worldUp);
-    float nightCycle = dot(normalize(moonPosition), worldUp);
-    sky.isDay = sky.dayCycle >= 0.;
-    sky.currentCycle = sky.isDay ? sky.dayCycle : nightCycle;
-    return sky;
-
-}
+#include "/lib/distort.glsl"
+#include "/lib/sky_state.glsl"
 
 float getShadow(vec2 uv, float depth, vec3 normal, vec2 lm, bool opaqueCastersOnly, SkyState sky){
 
