@@ -21,6 +21,12 @@ layout(location = 0) out vec4 fragColor;
 #include "/lib/sky_state.glsl"
 #include "/lib/settings/settings_water.glsl"
 
+struct rayMarchData{
+    bool hasHit;
+    vec3 front;
+    vec3 back;
+};
+
 vec3 screenToShadowScreen(vec3 viewPos, float bias){
 
     vec3 feetPlayerPos = (gbufferModelViewInverse * vec4(viewPos,1.)).xyz;
@@ -41,15 +47,17 @@ float getFresnel(vec3 waterSurfaceNormal, vec3 viewDir){
 
 }
 
-vec2 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp, out float refractedSceneDepth){
+vec3 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp){
+
+    if(dot(waterSurfaceNormal,worldUp) < .9) return vec3(texCoord,texture(depthtex2,texCoord));
 
     vec2 refractionOffset = (waterSurfaceNormal.xy - worldUp.xy) * REFRACTION_STRENGTH;
     vec2 refractedUV = clamp(texCoord + refractionOffset, 0., 1.);
-    refractedSceneDepth = texture(depthtex2,refractedUV).r;
+    float refractedSceneDepth = texture(depthtex2,refractedUV).r;
 
     if(refractedSceneDepth <= texture(depthtex0,texCoord).r) refractedUV = texCoord;
 
-    return refractedUV;
+    return vec3(refractedUV,refractedSceneDepth);
 
 }
 
@@ -82,27 +90,21 @@ vec3 addSpecular(vec3 textureColor, vec3 viewPos, vec3 viewDir, vec3 waterSurfac
 
 }
 
-bool isOffScreen(vec3 screenPos){
+rayMarchData rayMarch(vec3 viewPos, vec3 reflectionVector){
 
-    return screenPos.x < 0. || screenPos.x > 1. ||
-           screenPos.y < 0. || screenPos.y > 1. ||
-           screenPos.z < 0. || screenPos.z > 1.;
-
-}
-
-bool rayMarch(vec3 viewPos, vec3 reflectionVector, out vec3 lastMarchPoint, out vec3 marchPoint){
-
-    marchPoint = viewPos;
-    lastMarchPoint = marchPoint;
+    vec3 marchPoint = viewPos;
+    vec3 lastMarchPoint = marchPoint;
 
     for(int m = 0; m < RAY_MARCH_STEP_AMOUNT; m++){
 
         lastMarchPoint = marchPoint;
         marchPoint += reflectionVector * RAY_MARCH_STEP_SIZE;
-
+    
         vec3 marchScreenPos = viewToScreenPos(marchPoint);
 
-        if(isOffScreen(marchScreenPos)) return false;
+        if(marchScreenPos.x < 0. || marchScreenPos.x > 1. ||
+           marchScreenPos.y < 0. || marchScreenPos.y > 1. ||
+           marchScreenPos.z < 0. || marchScreenPos.z > 1.) return rayMarchData(false,vec3(-1),vec3(-1));
 
         float realScreenDepth = texture(depthtex2,marchScreenPos.xy).r;
 
@@ -111,13 +113,13 @@ bool rayMarch(vec3 viewPos, vec3 reflectionVector, out vec3 lastMarchPoint, out 
             float sceneViewZ = screenToViewPos(marchScreenPos.xy, realScreenDepth).z;
             float gap = sceneViewZ - marchPoint.z;
 
-            if(gap < SSR_DEPTH) return true;
+            if(gap < SSR_DEPTH) return rayMarchData(true,lastMarchPoint,marchPoint);
 
         }
 
     }
 
-    return false;
+    return rayMarchData(false,vec3(-1),vec3(-1));
 
 }
 
@@ -192,32 +194,29 @@ void main() {
 
     float fresnel = getFresnel(waterSurfaceNormal,viewDir);
 
-    float refractedSceneDepth;
-    vec2 refractedUV = getRefractedUV(waterSurfaceNormal,worldUp,refractedSceneDepth);
+    vec3 refractedUV = getRefractedUV(waterSurfaceNormal,worldUp);
 
-    textureColor = texture(colortex0,refractedUV).rgb;
-    textureColor = applyWaterAbsorption(textureColor,refractedUV,refractedSceneDepth,viewPos);
+    textureColor = texture(colortex0,refractedUV.xy).rgb;
+    textureColor = applyWaterAbsorption(textureColor,refractedUV.xy,refractedUV.z,viewPos);
     textureColor = addSpecular(textureColor,viewPos,viewDir,waterSurfaceNormal);
 
     vec3 reflectionVector = normalize(reflect(viewDir,waterSurfaceNormal));
 
-    vec3 marchPoint;
-    vec3 lastMarchPoint;
-    bool hasHit = rayMarch(viewPos,reflectionVector,lastMarchPoint,marchPoint);
+    rayMarchData marchData = rayMarch(viewPos,reflectionVector);
 
-    if(!hasHit){
+    if(!marchData.hasHit){
         fragColor.rgb = mix(textureColor,linearSkyColor,fresnel);
         return;
     }
 
-    vec3 back = binaryRefine(lastMarchPoint,marchPoint);
+    vec3 back = binaryRefine(marchData.front,marchData.back);
 
     vec3 reflectionScreenUV = viewToScreenPos(back);
     float realReflectionDepth = texture(depthtex2,reflectionScreenUV.xy).r;
     float fadeFactor = getReflectionFade(reflectionScreenUV);
 
     vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
-    vec3 reflectionFresnel = mix(textureColor,reflectionColor,fresnel-.1);
+    vec3 reflectionFresnel = mix(textureColor,reflectionColor,fresnel);
     vec3 fallbackColor = mix(textureColor,linearSkyColor,fresnel);
     fragColor.rgb = mix(fallbackColor,reflectionFresnel,fadeFactor);
 
