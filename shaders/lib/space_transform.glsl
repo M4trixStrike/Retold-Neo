@@ -27,4 +27,22 @@ vec3 viewToScreenPos(vec3 viewPos){
 
 }
 
+vec3 clipToWorldPos(vec4 clipPos, vec3 cameraPos){
+
+    vec3 viewPos = (gbufferProjectionInverse * clipPos).xyz;
+    vec3 feetPlayerPos = (gbufferModelViewInverse * vec4(viewPos,1.)).xyz;
+    vec3 worldPos = feetPlayerPos + cameraPos;
+    return worldPos;
+
+}
+
+vec4 worldToClipPos(vec3 worldPos, vec3 cameraPos){
+
+    vec3 feetPlayerPos = worldPos - cameraPos;
+    vec3 viewPos = (gbufferModelView * vec4(feetPlayerPos,1.)).xyz;
+    vec4 clipPos = gbufferProjection * vec4(viewPos,1.);
+    return clipPos;
+
+}
+
 #endif
