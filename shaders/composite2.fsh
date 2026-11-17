@@ -186,7 +186,7 @@ void main() {
 
     vec3 worldUp = gbufferModelView[1].xyz;
     vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
-    float NdotL = dot(worldUp,waterSurfaceNormal);
+    float NdotL = dot(shadowLightPosition,waterSurfaceNormal);
 
     float waterDepth = texture(colortex7,texCoord).x;
     vec3 viewPos = screenToViewPos(texCoord,waterDepth);

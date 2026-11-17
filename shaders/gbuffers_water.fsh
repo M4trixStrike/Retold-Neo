@@ -15,14 +15,13 @@ in vec3 surfaceTangent;
 in vec3 worldPos;
 
 uniform sampler2D colortex0;
-uniform sampler2D water_normals_a;
-uniform sampler2D water_normals_b;
 
 uniform float frameTimeCounter;
 
 #include "/lib/gamma.glsl"
 #include "/lib/matrices.glsl"
 #include "/lib/settings/settings_water.glsl"
+#include "/lib/noise.glsl"
 
 /* RENDERTARGETS: 3,4,5,6,7 */
 layout(location = 0) out vec4 waterSurfaceInfo;  
@@ -46,22 +45,39 @@ void main() {
         vec3 worldUp = gbufferModelView[1].xyz;
         if(dot(worldUp,normal) > 0.9){
 
-            vec3 decodedNormal1 = normalize(texture(water_normals_a,worldPos.xz*NORMALS_A_SCALE + frameTimeCounter * NORMALS_A_SPEED).rgb * 2. - 1.);
-            vec3 decodedNormal2 = normalize(texture(water_normals_b,worldPos.xz*NORMALS_B_SCALE + frameTimeCounter * NORMALS_B_SPEED).rgb * 2. - 1.);
-            decodedNormal1.xy *= NORMALS_A_STRENGTH;
-            decodedNormal2.xy *= NORMALS_B_STRENGTH;
-
             vec3 tangent = normalize(surfaceTangent);
             vec3 bitangent = normalize(cross(normal,tangent));
 
             mat3 TBN = mat3(tangent,bitangent,normal);
             
+            vec3 noiseA = perlin2Dnormals(
+                worldPos.xz + frameTimeCounter*NORMALS_A_SPEED.xy,
+                .1,
+                NORMALS_A_SCALE,
+                NORMALS_A_STRENGTH
+            );
+            
+            vec3 noiseB = perlin2Dnormals(
+                worldPos.xz + frameTimeCounter*NORMALS_B_SPEED.xy,
+                .1,
+                NORMALS_B_SCALE,
+                NORMALS_B_STRENGTH
+            );
+            
+            vec3 noiseC = perlin2Dnormals(
+                worldPos.xz + frameTimeCounter*NORMALS_C_SPEED.xy,
+                .1,
+                NORMALS_C_SCALE,
+                NORMALS_C_STRENGTH
+            );
+
+
             vec3 blendedNoise = normalize(
-                decodedNormal1 + 
-                decodedNormal2
+                vec3(noiseA.xy + noiseB.xy + noiseC.xy,noiseA.z*noiseB.z*noiseC.z)
             );
 
             normal = normalize(TBN * blendedNoise);
+
         }
     }
     

@@ -1,8 +1,7 @@
 #version 330 compatibility
 
 #define AIR_ABSORPTION 5.
-#define WATER_ABSORPTION 1.3
-#define WATER_FOG_COLOR vec3(0.02, 0.12, 0.25)
+#define FOG_START_DIST .5
 
 in vec2 texCoord;
 
@@ -16,8 +15,8 @@ uniform float far;
 #include "/lib/space_transform.glsl"
 #include "/lib/gamma.glsl"
 
-void main() {
 
+void main() {
     vec3 pixelColor = texture(colortex0, texCoord).rgb;
     float sceneDepth = texture(depthtex0,texCoord).r;
     vec3 viewPos = screenToViewPos(texCoord,sceneDepth);
@@ -37,8 +36,14 @@ void main() {
     }
 
     float pixelDistance = length(viewPos) / far;
-    float fogStrength = exp( -AIR_ABSORPTION * ( 1. - pixelDistance ) );
 
-    fragColor.rgb = mix(pixelColor,linearFogColor,clamp(fogStrength,0.,1.));
+    if(pixelDistance < FOG_START_DIST){
+        fragColor.rgb = pixelColor;
+        return;
+    }
+    pixelDistance -= FOG_START_DIST;
+
+    float expFall = exp(-AIR_ABSORPTION * pixelDistance);
+    fragColor.rgb = expFall * pixelColor  + (1 - expFall) * linearFogColor;
 
 }

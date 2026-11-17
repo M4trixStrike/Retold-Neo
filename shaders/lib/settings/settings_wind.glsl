@@ -1,1 +1,1 @@
-#define SWAY_STRENGTH 2.
+#define SWAY_STRENGTH 1.5
