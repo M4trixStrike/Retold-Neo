@@ -1,3 +1,6 @@
+#ifndef WAVES_GLSL
+#define WAVES_GLSL
+
 vec3 windSway(vec3 worldPos, float time, float strength) {
     
     float gust   = sin(time * 0.9 + worldPos.x + worldPos.z);
@@ -10,3 +13,5 @@ vec3 windSway(vec3 worldPos, float time, float strength) {
 
     return vec3(waveX,0., waveZ) * 0.08 * strength;
 }
+
+#endif

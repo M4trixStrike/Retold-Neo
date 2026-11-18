@@ -23,13 +23,13 @@
 #define MOON_COLOR vec3(0.12, 0.15, 0.22)
 
 #define NORMALS_A_SCALE .5
-#define NORMALS_A_STRENGTH .05
-#define NORMALS_A_SPEED vec2(.4,.4)
+#define NORMALS_A_STRENGTH .08
+#define NORMALS_A_SPEED vec2(.6,.5)
 
 #define NORMALS_B_SCALE 1.
-#define NORMALS_B_STRENGTH .03
+#define NORMALS_B_STRENGTH .01
 #define NORMALS_B_SPEED vec2(-.2,-.1)
 
 #define NORMALS_C_SCALE 3.
-#define NORMALS_C_STRENGTH .007
+#define NORMALS_C_STRENGTH .005
 #define NORMALS_C_SPEED vec2(.2,0.)

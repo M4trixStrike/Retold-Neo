@@ -1,49 +1,64 @@
 #version 330 compatibility
 
-#define AIR_ABSORPTION 5.
-#define FOG_START_DIST .5
+#define CLOUD_SPEED 20.
+#define CLOUD_NIGHT_OPACITY 0.1
+#define CLOUD_DAY_RAMP 0.35
 
 in vec2 texCoord;
 
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
+
 uniform sampler2D colortex0;
 uniform sampler2D depthtex0;
+
 layout(location = 0) out vec4 fragColor;
 
-uniform vec3 fogColor;
-uniform float far;
-
 #include "/lib/space_transform.glsl"
+#include "/lib/noise.glsl"
 #include "/lib/gamma.glsl"
+#include "/lib/sky_state.glsl"
 
+const float CLOUD_HEIGHT = 600.0; 
 
 void main() {
-    vec3 pixelColor = texture(colortex0, texCoord).rgb;
-    float sceneDepth = texture(depthtex0,texCoord).r;
-    vec3 viewPos = screenToViewPos(texCoord,sceneDepth);
 
-    vec3 linearFogColor = toLinear(fogColor);
+    vec3 textureColor = texture(colortex0, texCoord).rgb;
+    float sceneDepth = texture(depthtex0, texCoord).r;
 
-    if(sceneDepth >= 1.){
-
-        vec3 viewDir = normalize(viewPos);
-        vec3 worldDir = mat3(gbufferModelViewInverse) * viewDir;
-        float up = worldDir.y;
-
-        float horizon = 1.0 - smoothstep(0.0, 0.25, up);
-        fragColor.rgb = mix(pixelColor, linearFogColor, horizon);
-
+    if (sceneDepth < 1.0) {
+        fragColor.rgb = textureColor;
         return;
     }
 
-    float pixelDistance = length(viewPos) / far;
+    vec3 viewPos  = screenToViewPos(texCoord, sceneDepth);
+    vec3 worldPos = viewToWorldPos(viewPos, cameraPosition);
+    vec3 rayDir   = normalize(worldPos - cameraPosition);
 
-    if(pixelDistance < FOG_START_DIST){
-        fragColor.rgb = pixelColor;
+    float t = (CLOUD_HEIGHT - cameraPosition.y) / rayDir.y;
+
+    if (t <= 0.0 || abs(rayDir.y) < 0.00001) {
+        fragColor.rgb = textureColor;
         return;
     }
-    pixelDistance -= FOG_START_DIST;
 
-    float expFall = exp(-AIR_ABSORPTION * pixelDistance);
-    fragColor.rgb = expFall * pixelColor  + (1 - expFall) * linearFogColor;
+    vec3 planePos = cameraPosition + rayDir * t;
 
+    float w  = worley2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.002, 0.2);
+    float p1 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, .002, 1.);
+    float p2 = perlin2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.004, .5);
+    float p3 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, 0.008, .25);
+
+    float finalNoise = clamp(w + p1 + p2 + p3, 0., 1.);
+
+    SkyState state = getSkyState();
+    float dayAmount  = smoothstep(0.0, CLOUD_DAY_RAMP, state.dayCycle); // 0 when sun is at/below horizon
+    float visibility = mix(CLOUD_NIGHT_OPACITY, 1.0, dayAmount);
+    finalNoise *= visibility;
+
+    vec3 skyboxColor = mix(textureColor, vec3(1.), finalNoise);
+
+    float fade = smoothstep(0.0, 0.15, abs(rayDir.y));
+
+    fragColor.rgb = mix(textureColor, skyboxColor, fade);
 }

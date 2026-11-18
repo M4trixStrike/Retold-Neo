@@ -1,3 +1,6 @@
+#ifndef NOISE_GLSL
+#define NOISE_GLSL
+
 vec2 smootherstep5(float a, float b, vec2 t){
     
     vec2 v = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
@@ -98,3 +101,5 @@ vec3 worley2Dnormals(vec2 uv, float e, float f, float a){
     return normalize(vec3(-dFx, -dFy, 1.0));
 
 }
+
+#endif

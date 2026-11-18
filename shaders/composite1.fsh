@@ -1,6 +1,6 @@
 #version 330 compatibility
 
-const float sunPathRotation = -45;
+const float sunPathRotation = 45;
 
 in vec2 texCoord;
 

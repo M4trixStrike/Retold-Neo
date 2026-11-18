@@ -45,4 +45,12 @@ vec4 worldToClipPos(vec3 worldPos, vec3 cameraPos){
 
 }
 
+vec3 viewToWorldPos(vec3 viewPos, vec3 cameraPos){
+
+    vec3 feetPlayerPos = (gbufferModelViewInverse * vec4(viewPos,1.)).xyz;
+    vec3 worldPos = feetPlayerPos + cameraPosition;
+    return worldPos;
+
+}
+
 #endif
