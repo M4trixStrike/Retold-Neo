@@ -1,0 +1,4 @@
+#define CLOUD_SPEED 20.
+#define CLOUD_NIGHT_OPACITY 0.005
+#define CLOUD_DAY_RAMP 0.35
+const float CLOUD_HEIGHT = 600.0; 

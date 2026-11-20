@@ -1,0 +1,2 @@
+#define AIR_ABSORPTION 5.
+#define FOG_START_DIST .7

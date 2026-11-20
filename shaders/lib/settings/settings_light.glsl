@@ -2,7 +2,7 @@
 #define LIGHT_DAY vec3(0.82, 0.78, 0.70)
 #define LIGHT_NIGHT vec3(0.225, 0.24, 0.50)
 
-#define AMBIENT_LIGHT vec3(.05)
+#define AMBIENT_LIGHT vec3(0.,.1,.2)
 
 #define BLOCK_LIGHT_CONTRAST .3
 

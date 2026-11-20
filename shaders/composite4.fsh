@@ -1,7 +1,6 @@
 #version 330 compatibility
 
-#define AIR_ABSORPTION 5.
-#define FOG_START_DIST .5
+
 
 in vec2 texCoord;
 
@@ -14,7 +13,7 @@ uniform float far;
 
 #include "/lib/space_transform.glsl"
 #include "/lib/gamma.glsl"
-
+#include "/lib/settings/settings_fog.glsl"
 
 void main() {
     vec3 pixelColor = texture(colortex0, texCoord).rgb;

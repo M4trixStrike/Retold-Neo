@@ -4,6 +4,8 @@
     const int colortex7Format = RGBA32F;
 */
 
+#define RADIAN 3.1415 / 180.
+
 #define WATER_ID 10001
 
 in vec2 texCoord;
@@ -30,6 +32,39 @@ layout(location = 2) out vec4 translucentLight;
 layout(location = 3) out vec4 translucentNormal;
 layout(location = 4) out vec4 waterDepthInfo;
 
+mat2 rotate2D(float angle) {
+    float s = sin(angle);
+    float c = cos(angle);
+    return mat2(
+        c,  s, 
+       -s,  c 
+    );
+}
+
+float getWaterNoise(vec2 uv){
+
+    float noiseA = perlin2D(
+        uv  * rotate2D(45 * RADIAN) + frameTimeCounter*NOISE_A_SPEED.xy,
+        NOISE_A_SCALE,
+        NOISE_A_STRENGTH
+    );
+        
+    float noiseB = perlin2D(
+        uv * rotate2D(90 * RADIAN) + frameTimeCounter*NOISE_B_SPEED.xy,
+        NOISE_B_SCALE,
+        NOISE_B_STRENGTH
+    );
+        
+    float noiseC = perlin2D(
+        uv + frameTimeCounter*NOISE_C_SPEED.xy,
+        NOISE_C_SCALE,
+        NOISE_C_STRENGTH
+    );
+
+    return noiseA + noiseB + noiseC;
+
+}
+
 void main() {
 
     bool isWater = blockId == WATER_ID;
@@ -49,34 +84,16 @@ void main() {
             vec3 bitangent = normalize(cross(normal,tangent));
 
             mat3 TBN = mat3(tangent,bitangent,normal);
-            
-            vec3 noiseA = perlin2Dnormals(
-                worldPos.xz + frameTimeCounter*NORMALS_A_SPEED.xy,
-                .1,
-                NORMALS_A_SCALE,
-                NORMALS_A_STRENGTH
-            );
-            
-            vec3 noiseB = perlin2Dnormals(
-                worldPos.xz + frameTimeCounter*NORMALS_B_SPEED.xy,
-                .1,
-                NORMALS_B_SCALE,
-                NORMALS_B_STRENGTH
-            );
-            
-            vec3 noiseC = perlin2Dnormals(
-                worldPos.xz + frameTimeCounter*NORMALS_C_SPEED.xy,
-                .1,
-                NORMALS_C_SCALE,
-                NORMALS_C_STRENGTH
-            );
 
+            float left  = getWaterNoise(worldPos.xz + vec2(-DERIVATIVE_PRECISION, 0.0));
+            float right = getWaterNoise(worldPos.xz + vec2(DERIVATIVE_PRECISION, 0.0));
+            float bot   = getWaterNoise(worldPos.xz + vec2(0.0, -DERIVATIVE_PRECISION));
+            float top   = getWaterNoise(worldPos.xz + vec2(0.0, DERIVATIVE_PRECISION));
+            
+            float dFx = (right - left) / (2.0 * DERIVATIVE_PRECISION);
+            float dFy = (top - bot) / (2.0 * DERIVATIVE_PRECISION);
 
-            vec3 blendedNoise = normalize(
-                vec3(noiseA.xy + noiseB.xy + noiseC.xy,noiseA.z*noiseB.z*noiseC.z)
-            );
-
-            normal = normalize(TBN * blendedNoise);
+            normal = normalize(TBN * normalize(vec3(-dFx, -dFy, 1.0)));
 
         }
     }

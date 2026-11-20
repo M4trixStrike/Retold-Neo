@@ -20,6 +20,12 @@ vec2 H22S(vec2 p) {
     return normalize(fract((p3.xx + p3.yz) * p3.zy) * 2. - 1.);
 }
 
+float H31(vec3 p3) {
+    p3  = fract(p3 * 0.1031);
+    p3 += dot(p3, p3.zyx + 31.32);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
 float perlin2D(vec2 uv, float f, float a){
 
     vec2 gv = fract(uv * f);
@@ -74,32 +80,5 @@ float worley2D(vec2 uv, float f, float a) {
 
 }
 
-vec3 perlin2Dnormals(vec2 uv, float e, float f, float a){
-
-    float left  = perlin2D(uv + vec2(-e, 0.0), f, a);
-    float right = perlin2D(uv + vec2(e, 0.0), f, a);
-    float bot   = perlin2D(uv + vec2(0.0, -e), f, a);
-    float top   = perlin2D(uv + vec2(0.0, e), f, a);
-    
-    float dFx = (right - left) / (2.0 * e);
-    float dFy = (top - bot) / (2.0 * e);
-    
-    return normalize(vec3(-dFx, -dFy, 1.0));
-
-}
-
-vec3 worley2Dnormals(vec2 uv, float e, float f, float a){
-
-    float left  = worley2D(uv + vec2(-e, 0.0), f, a);
-    float right = worley2D(uv + vec2(e, 0.0), f, a);
-    float bot   = worley2D(uv + vec2(0.0, -e), f, a);
-    float top   = worley2D(uv + vec2(0.0, e), f, a);
-    
-    float dFx = (right - left) / (2.0 * e);
-    float dFy = (top - bot) / (2.0 * e);
-    
-    return normalize(vec3(-dFx, -dFy, 1.0));
-
-}
 
 #endif

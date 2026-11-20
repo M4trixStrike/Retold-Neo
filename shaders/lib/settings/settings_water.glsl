@@ -1,13 +1,4 @@
-#define RAY_MARCH_STEP_SIZE 0.5
-#define RAY_MARCH_STEP_AMOUNT 256
-
-#define SSR_FADE_X .05
-#define SSR_FADE_Y .25
-
 #define F0 0.02
-
-#define MAX_BINARY_REFINES 16
-#define SSR_DEPTH 3.
 
 // #define WATER_DEBUG
 #define WATER_DEBUG_MODE 2
@@ -22,14 +13,18 @@
 #define SUN_COLOR vec3(0.45, 0.45, 0.35)
 #define MOON_COLOR vec3(0.12, 0.15, 0.22)
 
-#define NORMALS_A_SCALE .5
-#define NORMALS_A_STRENGTH .08
-#define NORMALS_A_SPEED vec2(.6,.5)
+#define DERIVATIVE_PRECISION 0.001 
 
-#define NORMALS_B_SCALE 1.
-#define NORMALS_B_STRENGTH .01
-#define NORMALS_B_SPEED vec2(-.2,-.1)
+#define NOISE_A_SCALE .5
+#define NOISE_A_STRENGTH .08
+#define NOISE_A_SPEED vec2(.6,.5)
 
-#define NORMALS_C_SCALE 3.
-#define NORMALS_C_STRENGTH .005
-#define NORMALS_C_SPEED vec2(.2,0.)
+#define NOISE_B_SCALE 1.
+#define NOISE_B_STRENGTH .01
+#define NOISE_B_SPEED vec2(-.2,-.1)
+
+#define NOISE_C_SCALE 3.
+#define NOISE_C_STRENGTH .005
+#define NOISE_C_SPEED vec2(.2,0.)
+
+#define REFLECTION_DISTANCE_FADE .8

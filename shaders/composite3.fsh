@@ -1,64 +1,130 @@
 #version 330 compatibility
 
-#define CLOUD_SPEED 20.
-#define CLOUD_NIGHT_OPACITY 0.1
-#define CLOUD_DAY_RAMP 0.35
-
 in vec2 texCoord;
-
-uniform vec3 cameraPosition;
-uniform float frameTimeCounter;
-
-uniform sampler2D colortex0;
 uniform sampler2D depthtex0;
+uniform sampler2D depthtex2;
+uniform sampler2D colortex0;
+uniform sampler2D colortex7;
+uniform sampler2D colortex3;
+uniform sampler2D shadowtex0;
+uniform sampler2D lightmap;
+
+uniform int isEyeInWater;
+uniform vec3 skyColor;
+uniform vec3 shadowLightPosition;
+uniform float far;
 
 layout(location = 0) out vec4 fragColor;
 
 #include "/lib/space_transform.glsl"
-#include "/lib/noise.glsl"
 #include "/lib/gamma.glsl"
 #include "/lib/sky_state.glsl"
+#include "/lib/settings/settings_water.glsl"
+#include "/lib/settings/settings_raymarch.glsl"
+#include "/lib/reflections.glsl"
 
-const float CLOUD_HEIGHT = 600.0; 
+vec3 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp){
+
+    if(dot(waterSurfaceNormal,worldUp) < .9) return vec3(texCoord,texture(depthtex2,texCoord));
+
+    vec2 refractionOffset = (waterSurfaceNormal.xy - worldUp.xy) * REFRACTION_STRENGTH;
+    vec2 refractedUV = clamp(texCoord + refractionOffset, 0., 1.);
+    float refractedSceneDepth = texture(depthtex2,refractedUV).r;
+
+    if(refractedSceneDepth <= texture(depthtex0,texCoord).r) refractedUV = texCoord;
+
+    return vec3(refractedUV,refractedSceneDepth);
+
+}
+
+vec3 applyWaterAbsorption(vec3 textureColor, vec2 refractedUV, float refractedSceneDepth, vec3 viewPos){
+
+    float thickness = 9999.;
+
+    if(refractedSceneDepth < 1.)
+        thickness = length(screenToViewPos(refractedUV,refractedSceneDepth) - viewPos);
+
+    float absorb = 1. - exp(-thickness * WATER_ABSORPTION);
+
+    return mix(textureColor,toLinear(DEEP_WATER_COLOR),absorb);
+
+}
 
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
-    float sceneDepth = texture(depthtex0, texCoord).r;
+    vec3 linearSkyColor = toLinear(skyColor);
 
-    if (sceneDepth < 1.0) {
+    if(isEyeInWater == 1){
         fragColor.rgb = textureColor;
         return;
     }
 
-    vec3 viewPos  = screenToViewPos(texCoord, sceneDepth);
-    vec3 worldPos = viewToWorldPos(viewPos, cameraPosition);
-    vec3 rayDir   = normalize(worldPos - cameraPosition);
+    #ifdef WATER_DEBUG
 
-    float t = (CLOUD_HEIGHT - cameraPosition.y) / rayDir.y;
+        switch(WATER_DEBUG_MODE){
 
-    if (t <= 0.0 || abs(rayDir.y) < 0.00001) {
+            case 0:
+                fragColor.rgb = texture(colortex3,texCoord).rgb;
+                return;
+            case 1:
+                fragColor.rgb = vec3(texture(colortex3,texCoord).a);
+                return;
+            case 2:
+                fragColor.rgb = vec3(pow(texture(depthtex2,texCoord).r,44.));
+                return;
+
+        }
+
+    #endif
+
+    vec4 surfaceData = texture(colortex3,texCoord);
+
+    if(surfaceData.a < 1.){
         fragColor.rgb = textureColor;
         return;
     }
 
-    vec3 planePos = cameraPosition + rayDir * t;
+    vec3 worldUp = gbufferModelView[1].xyz;
+    vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
+    float NdotL = dot(shadowLightPosition,waterSurfaceNormal);
 
-    float w  = worley2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.002, 0.2);
-    float p1 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, .002, 1.);
-    float p2 = perlin2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.004, .5);
-    float p3 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, 0.008, .25);
+    float waterDepth = texture(colortex7,texCoord).x;
+    vec3 viewPos = screenToViewPos(texCoord,waterDepth);
+    vec3 viewDir = normalize(viewPos);
 
-    float finalNoise = clamp(w + p1 + p2 + p3, 0., 1.);
+    float fresnel = getFresnel(waterSurfaceNormal,viewDir,F0);
 
-    SkyState state = getSkyState();
-    float dayAmount  = smoothstep(0.0, CLOUD_DAY_RAMP, state.dayCycle); // 0 when sun is at/below horizon
-    float visibility = mix(CLOUD_NIGHT_OPACITY, 1.0, dayAmount);
-    finalNoise *= visibility;
+    vec3 refractedUV = getRefractedUV(waterSurfaceNormal,worldUp);
 
-    vec3 skyboxColor = mix(textureColor, vec3(1.), finalNoise);
+    textureColor = texture(colortex0,refractedUV.xy).rgb;
+    textureColor = applyWaterAbsorption(textureColor,refractedUV.xy,refractedUV.z,viewPos);
+    textureColor = addSpecular(textureColor,viewPos,viewDir,waterSurfaceNormal);
 
-    float fade = smoothstep(0.0, 0.15, abs(rayDir.y));
+    vec3 reflectionVector = normalize(reflect(viewDir,waterSurfaceNormal));
 
-    fragColor.rgb = mix(textureColor, skyboxColor, fade);
+    rayMarchData marchData = rayMarch(viewPos,reflectionVector);
+
+    if(!marchData.hasHit){
+        fragColor.rgb = mix(textureColor,linearSkyColor,fresnel);
+        return;
+    }
+
+    vec3 back = binaryRefine(marchData.front,marchData.back);
+
+    float reflectedObjectDist = length(back) / far;
+
+    vec3 reflectionScreenUV = viewToScreenPos(back);
+    float realReflectionDepth = texture(depthtex2,reflectionScreenUV.xy).r;
+    float fadeFactor = getReflectionFade(reflectionScreenUV);
+
+    float distFade = smoothstep(0., REFLECTION_DISTANCE_FADE, reflectedObjectDist);
+    
+    fadeFactor *= ( 1. - distFade );
+
+    vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
+    vec3 reflectionFresnel = mix(textureColor,reflectionColor,fresnel);
+    vec3 fallbackColor = mix(textureColor,linearSkyColor,fresnel);
+    fragColor.rgb = mix(fallbackColor,reflectionFresnel,fadeFactor);
+
 }
