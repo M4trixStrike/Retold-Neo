@@ -8,6 +8,7 @@ out vec2 lightCoord;
 out vec4 vertexColor;
 out vec3 surfaceNormal;
 out vec3 viewPos;
+flat out int entityId;
 
 attribute vec3 at_midBlock;
 attribute vec3 mc_Entity;
@@ -20,6 +21,8 @@ uniform float frameTimeCounter;
 #include "/lib/settings/settings_wind.glsl"
 
 void main() {
+
+    entityId = int(mc_Entity.x + .5);
 
     if(int(mc_Entity + .5) == SWAY_TOP && gl_Vertex.y > at_midBlock.y || int(mc_Entity + .5) == SWAY_TOP_BOTTOM){
         vec3 worldPos = clipToWorldPos(ftransform(),cameraPosition);

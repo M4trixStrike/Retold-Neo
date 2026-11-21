@@ -3,11 +3,11 @@
 in vec2 texCoord;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
+uniform sampler2D colortex1;
 uniform sampler2D colortex0;
 uniform sampler2D colortex7;
 uniform sampler2D colortex3;
 uniform sampler2D shadowtex0;
-uniform sampler2D lightmap;
 
 uniform int isEyeInWater;
 uniform vec3 skyColor;
@@ -53,7 +53,8 @@ vec3 applyWaterAbsorption(vec3 textureColor, vec2 refractedUV, float refractedSc
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
-    vec3 linearSkyColor = toLinear(skyColor);
+    float skyLightAt = texture(colortex1, texCoord).x;
+    vec3 linearSkyColor = toLinear(skyColor * skyLightAt);
 
     if(isEyeInWater == 1){
         fragColor.rgb = textureColor;

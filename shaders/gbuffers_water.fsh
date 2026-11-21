@@ -61,7 +61,7 @@ float getWaterNoise(vec2 uv){
         NOISE_C_STRENGTH
     );
 
-    return noiseA + noiseB + noiseC;
+    return clamp(noiseA + noiseB + noiseC,-1.,1.);
 
 }
 
