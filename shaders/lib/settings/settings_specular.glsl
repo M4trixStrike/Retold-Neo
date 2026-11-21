@@ -1,0 +1,4 @@
+#define SPECULAR_SIZE 1
+#define SPECULAR_SHARPNESS 128.
+#define SUN_COLOR vec3(0.45, 0.45, 0.35)
+#define MOON_COLOR vec3(0.12, 0.15, 0.22)

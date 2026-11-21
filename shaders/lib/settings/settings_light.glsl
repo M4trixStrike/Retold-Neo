@@ -20,6 +20,3 @@
 #define BRIGHTNESS 1.3
 
 #define SHADOW_NORMAL_OFFSET_STRENGTH 0.09
-
-// #define LIGHT_DEBUG
-#define LIGHT_DEBUG_MODE 0 // [0 1 2 3 4 5]

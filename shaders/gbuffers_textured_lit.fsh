@@ -20,10 +20,11 @@ flat in float entityId;
 uniform sampler2D colortex0;
 uniform ivec2 atlasSize;
 
-/* RENDERTARGETS: 0,1,2 */
+/* RENDERTARGETS: 0,1,2,8 */
 layout(location = 0) out vec4 fragColor;
 layout(location = 1) out vec4 terrainLightData;
 layout(location = 2) out vec4 terrainNormalData;
+layout(location = 3) out vec4 blockPbrData;
 
 float getGrayscale(ivec2 texel) {
     texel = clamp(texel, ivec2(0), atlasSize - 1);
@@ -89,4 +90,11 @@ void main() {
     else finalNormal = surfaceNormal;
 
     terrainNormalData = vec4(finalNormal * 0.5 + 0.5, 1.0);
+
+    // REFLECTIVITY - SPECULAR STRENGTH - FRESNEL FACTOR
+
+    if(entityId == 10005) blockPbrData = vec4(.7,.8,.9,1.);
+    else if(entityId == 10006) blockPbrData = vec4(.5,.8,.8,1.);
+    else if(entityId == 10007) blockPbrData = vec4(.6,.6,.8,1.);
+    else blockPbrData = vec4(0.);
 }

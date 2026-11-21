@@ -4,6 +4,9 @@
 #include "/lib/sky_state.glsl"
 #include "/lib/distort.glsl"
 #include "/lib/settings/settings_raymarch.glsl"
+#include "/lib/settings/settings_specular.glsl"
+
+uniform sampler2D shadowtex0;
 
 struct rayMarchData{
     bool hasHit;

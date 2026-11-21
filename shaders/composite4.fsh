@@ -1,48 +1,70 @@
 #version 330 compatibility
 
-
-
 in vec2 texCoord;
 
 uniform sampler2D colortex0;
-uniform sampler2D depthtex0;
+uniform sampler2D colortex2;
+uniform sampler2D colortex8;
+uniform sampler2D depthtex2;
+uniform sampler2D depthtex1;
+
+uniform vec3 skyColor;
+
 layout(location = 0) out vec4 fragColor;
 
-uniform vec3 fogColor;
-uniform float far;
-
 #include "/lib/space_transform.glsl"
+#include "/lib/reflections.glsl"
 #include "/lib/gamma.glsl"
-#include "/lib/settings/settings_fog.glsl"
 
 void main() {
-    vec3 pixelColor = texture(colortex0, texCoord).rgb;
-    float sceneDepth = texture(depthtex0,texCoord).r;
+
+    vec3 textureColor = texture(colortex0, texCoord).rgb;
+    vec4 blockPbrData = texture(colortex8,texCoord);
+
+    float sceneDepth = texture(depthtex2,texCoord).r;
+    float handMask = texture(depthtex1,texCoord).r; 
+
+    if(blockPbrData.a < 1. || handMask < .56){
+        fragColor.rgb = textureColor;
+        return;
+    }
+
+    float pbrReflectivity = blockPbrData.r;
+    float pbrSpecular = blockPbrData.g;
+    float pbrFresnel = blockPbrData.b;
+
+    vec3 linearSkyColor = toLinear(skyColor);
+
     vec3 viewPos = screenToViewPos(texCoord,sceneDepth);
+    vec3 viewDir = normalize(viewPos);
 
-    vec3 linearFogColor = toLinear(fogColor);
+    vec4 blockNormalData = texture(colortex2, texCoord);
 
-    if(sceneDepth >= 1.){
+    vec3 worldUp = gbufferModelView[1].xyz;
+    vec3 surfaceNormal = normalize(blockNormalData.xyz * 2. - 1.);
+    
+    vec3 reflectionVector = normalize(reflect(viewDir,surfaceNormal));
+    rayMarchData marchData = rayMarch(viewPos,reflectionVector);
 
-        vec3 viewDir = normalize(viewPos);
-        vec3 worldDir = mat3(gbufferModelViewInverse) * viewDir;
-        float up = worldDir.y;
+    vec3 specularShine = addSpecular(textureColor, viewPos, viewDir, surfaceNormal) * pbrSpecular;
+    float fresnel = getFresnel(surfaceNormal,viewDir,pbrFresnel);
 
-        float horizon = 1.0 - smoothstep(0.0, 0.25, up);
-        fragColor.rgb = mix(pixelColor, linearFogColor, horizon);
-
+    if(!marchData.hasHit){
+        fragColor.rgb = mix(textureColor,skyColor,.02);
+        fragColor.rgb += specularShine;
         return;
     }
 
-    float pixelDistance = length(viewPos) / far;
+    vec3 back = binaryRefine(marchData.front,marchData.back);
+    vec3 reflectionScreenUV = viewToScreenPos(back);
 
-    if(pixelDistance < FOG_START_DIST){
-        fragColor.rgb = pixelColor;
-        return;
-    }
-    pixelDistance -= FOG_START_DIST;
+    float fadeStrength = getReflectionFade(reflectionScreenUV);
 
-    float expFall = exp(-AIR_ABSORPTION * pixelDistance);
-    fragColor.rgb = expFall * pixelColor  + (1 - expFall) * linearFogColor;
+    vec3 reflectionColor = texture(colortex0,reflectionScreenUV.xy).rgb;
 
+    vec3 sharpReflection = mix(textureColor,reflectionColor,fresnel * pbrReflectivity);
+    vec3 finalReflection = mix(textureColor,sharpReflection,fadeStrength);
+
+    fragColor.rgb = finalReflection;
+    fragColor.rgb += specularShine;
 }

@@ -7,11 +7,9 @@ uniform sampler2D colortex1;
 uniform sampler2D colortex0;
 uniform sampler2D colortex7;
 uniform sampler2D colortex3;
-uniform sampler2D shadowtex0;
 
 uniform int isEyeInWater;
 uniform vec3 skyColor;
-uniform vec3 shadowLightPosition;
 uniform float far;
 
 layout(location = 0) out vec4 fragColor;
@@ -60,24 +58,6 @@ void main() {
         fragColor.rgb = textureColor;
         return;
     }
-
-    #ifdef WATER_DEBUG
-
-        switch(WATER_DEBUG_MODE){
-
-            case 0:
-                fragColor.rgb = texture(colortex3,texCoord).rgb;
-                return;
-            case 1:
-                fragColor.rgb = vec3(texture(colortex3,texCoord).a);
-                return;
-            case 2:
-                fragColor.rgb = vec3(pow(texture(depthtex2,texCoord).r,44.));
-                return;
-
-        }
-
-    #endif
 
     vec4 surfaceData = texture(colortex3,texCoord);
 

@@ -1,17 +1,9 @@
 #define F0 0.02
 
-// #define WATER_DEBUG
-#define WATER_DEBUG_MODE 2
-
 #define REFRACTION_STRENGTH 0.15
 
 #define WATER_ABSORPTION 0.12
 #define DEEP_WATER_COLOR vec3(.02,.10,.14)
-
-#define SPECULAR_SIZE 1
-#define SPECULAR_SHARPNESS 128.
-#define SUN_COLOR vec3(0.45, 0.45, 0.35)
-#define MOON_COLOR vec3(0.12, 0.15, 0.22)
 
 #define DERIVATIVE_PRECISION 0.001 
 

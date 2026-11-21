@@ -18,7 +18,6 @@ uniform sampler2D depthtex2;
 uniform sampler2D shadowtex0; 
 uniform sampler2D shadowtex1;
 
-uniform vec3 shadowLightPosition;
 uniform float nightVision;
 
 uniform vec3 cameraPosition;
@@ -92,33 +91,6 @@ vec3 getLight(vec2 lm, float shadow, SkyState sky){
 }
 
 void main() {
-
-    #ifdef LIGHT_DEBUG
-
-        switch(LIGHT_DEBUG_MODE){
-
-            case 0:
-                fragColor.rgb = texture(colortex2, texCoord).xyz;
-                return;
-            case 1:
-                fragColor.rgb = vec3(texture(colortex1, texCoord).x);
-                return;
-            case 2:
-                fragColor.rgb = vec3(texture(colortex1, texCoord).y);
-                return;
-            case 3:
-                fragColor.rgb = vec3(texture(colortex4, texCoord).a);
-                return;
-            case 4:
-                fragColor.rgb = texture(colortex6, texCoord).xyz;
-                return;
-            case 5:
-                fragColor.rgb = vec3(texture(colortex5, texCoord).y);
-                return;
-
-        }
-
-    #endif
 
     SkyState sky = getSkyState();
 

@@ -3,6 +3,7 @@
 
 uniform vec3 sunPosition;
 uniform vec3 moonPosition;
+uniform vec3 shadowLightPosition;
 
 struct SkyState {
     bool isDay;

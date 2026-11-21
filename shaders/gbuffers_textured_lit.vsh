@@ -39,4 +39,6 @@ void main() {
 
     surfaceNormal = gl_NormalMatrix * gl_Normal;
     viewPos = (gl_ModelViewMatrix * gl_Vertex).xyz;
+
+    
 }   
