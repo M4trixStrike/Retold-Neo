@@ -98,7 +98,7 @@ void main() {
         }
     }
     
-    waterDepthInfo.x = gl_FragCoord.z;
+    waterDepthInfo = vec4(gl_FragCoord.z,lightCoord,1.);
 
     translucentColor = vec4(toLinear(albedo.rgb), albedo.a);
     translucentLight = vec4(lightCoord.xy, isWater ? 1. : 0., 1.);

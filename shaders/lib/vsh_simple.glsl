@@ -1,7 +1,7 @@
+#version 330 compatibility
+
 #ifndef VSH_SIMPLE
 #define VSH_SIMPLE
-
-    #version 330 compatibility
 
     out vec2 texCoord;
 

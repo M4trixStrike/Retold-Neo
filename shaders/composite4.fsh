@@ -30,7 +30,6 @@ void main() {
     }
 
     float pbrReflectivity = blockPbrData.r;
-    float pbrSpecular = blockPbrData.g;
     float pbrFresnel = blockPbrData.b;
 
     vec3 linearSkyColor = toLinear(skyColor);
@@ -46,12 +45,11 @@ void main() {
     vec3 reflectionVector = normalize(reflect(viewDir,surfaceNormal));
     rayMarchData marchData = rayMarch(viewPos,reflectionVector);
 
-    vec3 specularShine = addSpecular(textureColor, viewPos, viewDir, surfaceNormal) * pbrSpecular;
+    textureColor = addSpecular(textureColor, viewPos, viewDir, surfaceNormal);
     float fresnel = getFresnel(surfaceNormal,viewDir,pbrFresnel);
 
     if(!marchData.hasHit){
         fragColor.rgb = mix(textureColor,skyColor,.02);
-        fragColor.rgb += specularShine;
         return;
     }
 
@@ -66,5 +64,4 @@ void main() {
     vec3 finalReflection = mix(textureColor,sharpReflection,fadeStrength);
 
     fragColor.rgb = finalReflection;
-    fragColor.rgb += specularShine;
 }

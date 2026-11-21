@@ -82,7 +82,7 @@ vec3 getLight(vec2 lm, float shadow, SkyState sky){
     directLight = mix(directLight,toLinear(NIGHT_VISION_TINT),nightVision);
     vec3 ambientLight = toLinear(AMBIENT_LIGHT);
 
-    float blockLightContrastDay = smoothstep(BLOCK_LIGHT_CONTRAST,.1,max(0.,sky.dayCycle));
+    float blockLightContrastDay = 1. - smoothstep(.1,BLOCK_LIGHT_CONTRAST,max(0.,sky.dayCycle));
     float blockLightStrength = mix(1.,blockLightContrastDay,pow(lm.y,2.));
     vec3 blockLight = toLinear(BLOCK_LIGHT_COLOR) * lm.x * blockLightStrength;
 

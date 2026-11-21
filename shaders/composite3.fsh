@@ -5,6 +5,7 @@ uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
 uniform sampler2D colortex1;
 uniform sampler2D colortex0;
+uniform sampler2D colortex5;
 uniform sampler2D colortex7;
 uniform sampler2D colortex3;
 
@@ -23,15 +24,25 @@ layout(location = 0) out vec4 fragColor;
 
 vec3 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp){
 
-    if(dot(waterSurfaceNormal,worldUp) < .9) return vec3(texCoord,texture(depthtex2,texCoord));
+    float baseDepth = texture(depthtex2, texCoord).r;
+
+    if(dot(waterSurfaceNormal, worldUp) < .9) return vec3(texCoord, baseDepth);
 
     vec2 refractionOffset = (waterSurfaceNormal.xy - worldUp.xy) * REFRACTION_STRENGTH;
     vec2 refractedUV = clamp(texCoord + refractionOffset, 0., 1.);
-    float refractedSceneDepth = texture(depthtex2,refractedUV).r;
 
-    if(refractedSceneDepth <= texture(depthtex0,texCoord).r) refractedUV = texCoord;
+    ivec2 size = textureSize(colortex3, 0);
+    ivec2 texel = clamp(ivec2(refractedUV * vec2(size)), ivec2(0), size - 1);
 
-    return vec3(refractedUV,refractedSceneDepth);
+    float refractedSceneDepth = texelFetch(depthtex2, texel, 0).r;
+
+    bool sampleIsWater = texelFetch(colortex3, texel, 0).a > .99
+                      && texelFetch(colortex5, texel, 0).z > .5;
+
+    if(!sampleIsWater || refractedSceneDepth <= texture(depthtex0, texCoord).r)
+        return vec3(texCoord, baseDepth);
+
+    return vec3(refractedUV, refractedSceneDepth);
 
 }
 
@@ -51,8 +62,7 @@ vec3 applyWaterAbsorption(vec3 textureColor, vec2 refractedUV, float refractedSc
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
-    float skyLightAt = texture(colortex1, texCoord).x;
-    vec3 linearSkyColor = toLinear(skyColor * skyLightAt);
+    vec3 linearSkyColor = toLinear(skyColor);
 
     if(isEyeInWater == 1){
         fragColor.rgb = textureColor;
@@ -66,11 +76,22 @@ void main() {
         return;
     }
 
+    vec4 translucentLightData = texture(colortex5, texCoord);
+    if(translucentLightData.z < .5){
+        fragColor.rgb = textureColor;
+        return;
+    }
+
     vec3 worldUp = gbufferModelView[1].xyz;
     vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
     float NdotL = dot(shadowLightPosition,waterSurfaceNormal);
 
-    float waterDepth = texture(colortex7,texCoord).x;
+    vec3 waterData = texture(colortex7,texCoord).xyz;
+    float waterDepth = waterData.x;
+    
+    float waterSkyLight = waterData.z;
+    linearSkyColor *= waterSkyLight;
+
     vec3 viewPos = screenToViewPos(texCoord,waterDepth);
     vec3 viewDir = normalize(viewPos);
 

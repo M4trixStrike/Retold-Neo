@@ -15,7 +15,7 @@ in vec3 viewPos;
 uniform float alphaTestRef;
 uniform int heldBlockLightValue;
 uniform int heldBlockLightValue2;
-flat in float entityId;
+flat in int entityId;
 
 uniform sampler2D colortex0;
 uniform ivec2 atlasSize;
@@ -94,7 +94,7 @@ void main() {
     // REFLECTIVITY - SPECULAR STRENGTH - FRESNEL FACTOR
 
     if(entityId == 10005) blockPbrData = vec4(.7,.8,.9,1.);
-    else if(entityId == 10006) blockPbrData = vec4(.5,.8,.8,1.);
-    else if(entityId == 10007) blockPbrData = vec4(.6,.6,.8,1.);
+    else if(entityId == 10006) blockPbrData = vec4(.5,0.,.8,1.);
+    else if(entityId == 10007) blockPbrData = vec4(.6,0.,.8,1.);
     else blockPbrData = vec4(0.);
 }

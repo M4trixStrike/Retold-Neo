@@ -25,7 +25,7 @@ void main() {
 
     vec2 lm = lightCoord.xy;
     float held = float(max(heldBlockLightValue, heldBlockLightValue2));
-    lm.x = max(lm.x,held);
+    lm.x = max(lm.x,held/15.);
 
     vec4 textureColor = texture(colortex0, texCoord);
 

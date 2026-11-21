@@ -1,6 +1,6 @@
 #define F0 0.02
 
-#define REFRACTION_STRENGTH 0.15
+#define REFRACTION_STRENGTH 0.1
 
 #define WATER_ABSORPTION 0.12
 #define DEEP_WATER_COLOR vec3(.02,.10,.14)
