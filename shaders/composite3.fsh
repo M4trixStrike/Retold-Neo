@@ -40,7 +40,7 @@ vec3 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp){
                       && texelFetch(colortex5, texel, 0).z > .5;
 
     if(!sampleIsWater || refractedSceneDepth <= texture(depthtex0, texCoord).r)
-        return vec3(texCoord, baseDepth);
+    return vec3(texCoord, baseDepth);
 
     return vec3(refractedUV, refractedSceneDepth);
 

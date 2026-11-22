@@ -4,7 +4,7 @@
     const int colortex7Format = RGBA32F;
 */
 
-#define RADIAN 3.1415 / 180.
+#define RADIAN ( 3.1415 / 180. )
 
 #define WATER_ID 10001
 
@@ -61,7 +61,8 @@ float getWaterNoise(vec2 uv){
         NOISE_C_STRENGTH
     );
 
-    return clamp(noiseA + noiseB + noiseC,-1.,1.);
+    float noiseValue = noiseA + noiseB + sin(uv.x + frameTimeCounter*.2)*.1;
+    return noiseValue * .5 + .5;
 
 }
 
