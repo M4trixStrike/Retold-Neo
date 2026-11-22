@@ -61,7 +61,7 @@ float getWaterNoise(vec2 uv){
         NOISE_C_STRENGTH
     );
 
-    float noiseValue = noiseA + noiseB + sin(uv.x + frameTimeCounter*.2)*.1;
+    float noiseValue = noiseA + noiseB + noiseC;
     return noiseValue * .5 + .5;
 
 }
