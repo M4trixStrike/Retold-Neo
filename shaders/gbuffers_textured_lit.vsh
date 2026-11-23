@@ -24,6 +24,7 @@ void main() {
 
     entityId = int(mc_Entity.x + .5);
 
+    #ifdef WIND_SWAY_ENABLED
     if(int(mc_Entity + .5) == SWAY_TOP && gl_Vertex.y > at_midBlock.y || int(mc_Entity + .5) == SWAY_TOP_BOTTOM){
         vec3 worldPos = clipToWorldPos(ftransform(),cameraPosition);
         vec3 offset = windSway(worldPos,frameTimeCounter,SWAY_STRENGTH);
@@ -32,7 +33,10 @@ void main() {
         gl_Position = clipPos;
     }
     else gl_Position = ftransform();
-
+    #else
+    gl_Position = ftransform();
+    #endif
+    
     texCoord = gl_MultiTexCoord0.xy;
     lightCoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
     vertexColor = gl_Color;

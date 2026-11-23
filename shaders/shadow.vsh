@@ -38,6 +38,7 @@ vec4 worldToShadowClipPos(vec3 worldPos, vec3 cameraPos){
 
 void main() {
 
+    #ifdef WIND_SWAY_ENABLED
     if(int(mc_Entity + .5) == SWAY_TOP && gl_Vertex.y > at_midBlock.y || int(mc_Entity + .5) == SWAY_TOP_BOTTOM){
       
         vec3 worldPos = shadowClipToWorldPos(ftransform(),cameraPosition);
@@ -48,7 +49,10 @@ void main() {
     
     }
     else gl_Position = ftransform();
-
+    #else
+    gl_Position = ftransform();
+    #endif
+    
     texCoord = gl_MultiTexCoord0.xy;
     lightCoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
     vertexColor = gl_Color;

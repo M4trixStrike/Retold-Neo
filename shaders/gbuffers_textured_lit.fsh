@@ -4,9 +4,6 @@
     const int colortex3Format = RGBA16F;
 */
 
-#define HEIGHT_SCALE   0.07
-#define BEVEL_STRENGTH 0.25
-
 in vec2 texCoord;
 in vec2 lightCoord;
 in vec4 vertexColor;
@@ -25,6 +22,10 @@ layout(location = 0) out vec4 fragColor;
 layout(location = 1) out vec4 terrainLightData;
 layout(location = 2) out vec4 terrainNormalData;
 layout(location = 3) out vec4 blockPbrData;
+
+#include "/lib/settings/settings_pbr.glsl"
+
+#ifdef PROCEDURAL_NORMALS_ENABLED
 
 float getGrayscale(ivec2 texel) {
     texel = clamp(texel, ivec2(0), atlasSize - 1);
@@ -65,6 +66,8 @@ vec3 getNormalMap(vec3 N, vec3 pos, float height) {
     return normalize(abs(det) * N - grad);
 }
 
+#endif
+
 void main() {
 
     vec2 lm = lightCoord.xy;
@@ -81,6 +84,8 @@ void main() {
 
     terrainLightData.xy = lm;
 
+    #ifdef PROCEDURAL_NORMALS_ENABLED && PBR_ENABLED
+
     vec3 finalNormal;
 
     if(entityId != 10004 && entityId != 10003 && entityId != 10002){
@@ -91,10 +96,19 @@ void main() {
 
     terrainNormalData = vec4(finalNormal * 0.5 + 0.5, 1.0);
 
+    #else
+
+    terrainNormalData = vec4(surfaceNormal * 0.5 + 0.5, 1.0);
+
+    #endif
     // REFLECTIVITY - SPECULAR STRENGTH - FRESNEL FACTOR
+
+    #ifdef PBR_ENABLED
 
     if(entityId == 10005) blockPbrData = vec4(.7,.8,.9,1.);
     else if(entityId == 10006) blockPbrData = vec4(.5,0.,.8,1.);
     else if(entityId == 10007) blockPbrData = vec4(.6,0.,.8,1.);
     else blockPbrData = vec4(0.);
+
+    #endif
 }

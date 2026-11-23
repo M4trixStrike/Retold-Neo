@@ -23,6 +23,9 @@ layout(location = 0) out vec4 fragColor;
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
+
+    #ifdef CLOUDS_ENABLED
+
     float sceneDepth = texture(depthtex0, texCoord).r;
 
     if (sceneDepth < 1.0) {
@@ -60,4 +63,10 @@ void main() {
     float fade = smoothstep(0.0, 0.15, abs(rayDir.y));
 
     fragColor.rgb = mix(textureColor, skyboxColor, fade);
+
+    #else
+
+    fragColor.rgb = textureColor;
+
+    #endif
 }

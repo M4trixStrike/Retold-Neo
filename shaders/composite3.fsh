@@ -101,7 +101,10 @@ void main() {
 
     textureColor = texture(colortex0,refractedUV.xy).rgb;
     textureColor = applyWaterAbsorption(textureColor,refractedUV.xy,refractedUV.z,viewPos);
+
+    #ifdef WATER_SPECULAR_ENABLED
     textureColor = addSpecular(textureColor,viewPos,viewDir,waterSurfaceNormal);
+    #endif
 
     vec3 reflectionVector = normalize(reflect(viewDir,waterSurfaceNormal));
 

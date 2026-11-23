@@ -76,8 +76,14 @@ void main() {
     vec3 normal = normalize(surfaceNormal);
 
     if(isWater){
+
+        #ifndef ENABLE_WATER_TEXTURE
+        albedo.rgb = vec3(0.,0.47,0.52);
+        #endif
+
         albedo.a = .4;
 
+        #ifdef WATER_WAVES_ENABLED
         vec3 worldUp = gbufferModelView[1].xyz;
         if(dot(worldUp,normal) > 0.9){
 
@@ -97,6 +103,7 @@ void main() {
             normal = normalize(TBN * normalize(vec3(-dFx, -dFy, 1.0)));
 
         }
+        #endif
     }
     
     waterDepthInfo = vec4(gl_FragCoord.z,lightCoord,1.);
