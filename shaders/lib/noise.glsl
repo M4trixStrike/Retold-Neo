@@ -11,19 +11,25 @@ vec2 smootherstep5(float a, float b, vec2 t){
 vec2 H22(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return normalize(fract((p3.xx + p3.yz) * p3.zy));
+    return fract((p3.xx + p3.yz) * p3.zy);
 }
 
 vec2 H22S(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     p3 += dot(p3, p3.yzx + 33.33);
-    return normalize(fract((p3.xx + p3.yz) * p3.zy) * 2. - 1.);
+    return fract((p3.xx + p3.yz) * p3.zy) * 2. - 1.;
 }
 
 float H31(vec3 p3) {
     p3  = fract(p3 * 0.1031);
     p3 += dot(p3, p3.zyx + 31.32);
     return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 H33(vec3 p3) {
+    p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yxz + 33.33);
+    return fract((p3.xxy + p3.yxx) * p3.zyx);
 }
 
 float perlin2D(vec2 uv, float f, float a){
@@ -76,6 +82,30 @@ float worley2D(vec2 uv, float f, float a) {
         }
     }
     
+    return (1. - finalDistance) * a;
+
+}
+
+float worley3D(vec3 uv3D, float f, float a){
+
+    vec3 gv = fract(uv3D * f);
+    vec3 id = floor(uv3D * f);
+   
+    float finalDistance = 9.0;
+    
+    for (int z = -1; z <= 1; z++){
+        for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+        
+                vec3 offset = vec3(float(x), float(y),float(z));
+                vec3 pointInGrid = H33(id + offset);
+                float distToPoint = length((offset + pointInGrid) - gv);
+                finalDistance = min(finalDistance, distToPoint);
+            
+            }
+        }
+    }
+        
     return (1. - finalDistance) * a;
 
 }

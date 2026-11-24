@@ -58,7 +58,7 @@ void main() {
     float fresnel = getFresnel(surfaceNormal,viewDir,pbrFresnel);
 
     if(!marchData.hasHit){
-        fragColor.rgb = mix(textureColor,skyColor,.02);
+        fragColor.rgb = mix(textureColor,linearSkyColor,.02);
         return;
     }
 

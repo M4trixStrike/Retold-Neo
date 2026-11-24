@@ -12,6 +12,8 @@ uniform sampler2D colortex3;
 uniform int isEyeInWater;
 uniform vec3 skyColor;
 uniform float far;
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -21,6 +23,14 @@ layout(location = 0) out vec4 fragColor;
 #include "/lib/settings/settings_water.glsl"
 #include "/lib/settings/settings_raymarch.glsl"
 #include "/lib/reflections.glsl"
+#include "/lib/noise.glsl"
+
+vec3 getCaustics(vec3 textureColor, vec3 worldPos){
+
+    float w1 = 1. - worley3D(vec3(worldPos.xz + vec2(sin(frameTimeCounter * .2), cos(frameTimeCounter * .1)),(sin(frameTimeCounter*.4)+cos(frameTimeCounter*.6)*.5)),.8,.5);
+    return mix(textureColor, textureColor*2.,w1*w1*w1);
+
+}
 
 vec3 getRefractedUV(vec3 waterSurfaceNormal, vec3 worldUp){
 
@@ -99,7 +109,15 @@ void main() {
 
     vec3 refractedUV = getRefractedUV(waterSurfaceNormal,worldUp);
 
+    vec3 refractedViewPos = screenToViewPos(refractedUV.xy,refractedUV.z);
+    vec3 refractedWorldPos = viewToWorldPos(refractedViewPos,cameraPosition);
+
     textureColor = texture(colortex0,refractedUV.xy).rgb;
+
+    #ifdef WATER_CAUSTICS_ENABLED
+    textureColor = getCaustics(textureColor,refractedWorldPos);
+    #endif
+    
     textureColor = applyWaterAbsorption(textureColor,refractedUV.xy,refractedUV.z,viewPos);
 
     #ifdef WATER_SPECULAR_ENABLED

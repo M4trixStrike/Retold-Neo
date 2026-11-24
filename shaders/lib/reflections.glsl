@@ -59,7 +59,9 @@ rayMarchData rayMarch(vec3 viewPos, vec3 reflectionVector){
 
         lastMarchPoint = marchPoint;
         marchPoint += reflectionVector * RAY_MARCH_STEP_SIZE;
-    
+        
+        if(marchPoint.z > -0.05) return rayMarchData(false,vec3(-1),vec3(-1));
+
         vec3 marchScreenPos = viewToScreenPos(marchPoint);
 
         if(marchScreenPos.x < 0. || marchScreenPos.x > 1. ||
