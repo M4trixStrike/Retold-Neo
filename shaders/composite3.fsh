@@ -62,7 +62,7 @@ vec3 applyWaterAbsorption(vec3 textureColor, vec2 refractedUV, float refractedSc
 void main() {
 
     vec3 textureColor = texture(colortex0, texCoord).rgb;
-    vec3 linearSkyColor = toLinear(skyColor);
+    vec3 linearSkyColor = toLinear(skyColor*.8);
 
     if(isEyeInWater == 1){
         fragColor.rgb = textureColor;
