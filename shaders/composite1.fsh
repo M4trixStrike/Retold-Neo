@@ -78,7 +78,8 @@ float getShadow(vec2 uv, float depth, vec3 normal, vec2 lm, bool opaqueCastersOn
 
 vec3 getLight(vec2 lm, float shadow, SkyState sky){
 
-    vec3 directLight = max( 0.1, smoothstep(BRIGHTNESS_SCALE_FACTOR_A,BRIGHTNESS_SCALE_FACTOR_B,sky.currentCycle) ) * toLinear( sky.isDay ? LIGHT_DAY : LIGHT_NIGHT ) * lm.y;
+    vec3 directLightColor = sky.isDay ? mix(LIGHT_NIGHT,LIGHT_DAY,sky.dayWeight) : mix(LIGHT_DAY,LIGHT_NIGHT,sky.nightWeight);
+    vec3 directLight = max( 0.1, smoothstep(BRIGHTNESS_SCALE_FACTOR_A,BRIGHTNESS_SCALE_FACTOR_B,sky.currentCycle) ) * toLinear( directLightColor ) * lm.y;
     directLight = mix(directLight,toLinear(NIGHT_VISION_TINT),nightVision);
     vec3 ambientLight = toLinear(AMBIENT_LIGHT);
 
