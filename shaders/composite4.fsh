@@ -43,7 +43,6 @@ void main() {
 
     vec4 blockNormalData = texture(colortex2, texCoord);
 
-    vec3 worldUp = gbufferModelView[1].xyz;
     vec3 surfaceNormal = normalize(blockNormalData.xyz * 2. - 1.);
 
     #ifdef SPECULAR_ENABLED

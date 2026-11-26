@@ -3,7 +3,6 @@
 in vec2 texCoord;
 
 uniform sampler2D colortex0;
-uniform sampler2D lightmap;
 
 layout(location = 0) out vec4 fragColor;
 

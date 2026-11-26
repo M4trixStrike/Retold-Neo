@@ -3,7 +3,6 @@
 in vec2 texCoord;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
-uniform sampler2D colortex1;
 uniform sampler2D colortex0;
 uniform sampler2D colortex5;
 uniform sampler2D colortex7;
@@ -21,7 +20,6 @@ layout(location = 0) out vec4 fragColor;
 #include "/lib/gamma.glsl"
 #include "/lib/sky_state.glsl"
 #include "/lib/settings/settings_water.glsl"
-#include "/lib/settings/settings_raymarch.glsl"
 #include "/lib/reflections.glsl"
 #include "/lib/noise.glsl"
 
@@ -94,7 +92,6 @@ void main() {
 
     vec3 worldUp = gbufferModelView[1].xyz;
     vec3 waterSurfaceNormal = normalize(surfaceData.xyz * 2. - 1.);
-    float NdotL = dot(shadowLightPosition,waterSurfaceNormal);
 
     vec3 waterData = texture(colortex7,texCoord).xyz;
     float waterDepth = waterData.x;
@@ -138,7 +135,6 @@ void main() {
     float reflectedObjectDist = length(back) / far;
 
     vec3 reflectionScreenUV = viewToScreenPos(back);
-    float realReflectionDepth = texture(depthtex2,reflectionScreenUV.xy).r;
     float fadeFactor = getReflectionFade(reflectionScreenUV);
 
     float distFade = smoothstep(0., REFLECTION_DISTANCE_FADE, reflectedObjectDist);

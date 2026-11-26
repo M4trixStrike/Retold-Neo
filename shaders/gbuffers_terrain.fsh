@@ -1,9 +1,5 @@
 #version 330 compatibility
 
-/*
-    const int colortex3Format = RGBA16F;
-*/
-
 in vec2 texCoord;
 in vec2 lightCoord;
 in vec4 vertexColor;
@@ -84,7 +80,7 @@ void main() {
 
     terrainLightData.xy = lm;
 
-    #ifdef PROCEDURAL_NORMALS_ENABLED && PBR_ENABLED
+    #if defined(PROCEDURAL_NORMALS_ENABLED) && defined(PBR_ENABLED)
 
     vec3 finalNormal;
 

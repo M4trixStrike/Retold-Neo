@@ -2,6 +2,7 @@
 
 /*
     const int colortex7Format = RGBA32F;
+    const int colortex3Format = RGBA32F;
 */
 
 #define RADIAN ( 3.1415 / 180. )
@@ -44,19 +45,19 @@ mat2 rotate2D(float angle) {
 float getWaterNoise(vec2 uv){
 
     float noiseA = perlin2D(
-        uv  * rotate2D(45 * RADIAN) + frameTimeCounter*NOISE_A_SPEED.xy,
+        uv  * rotate2D(45 * RADIAN) + frameTimeCounter*NOISE_A_SPEED,
         NOISE_A_SCALE,
         NOISE_A_STRENGTH
     );
         
     float noiseB = perlin2D(
-        uv * rotate2D(90 * RADIAN) + frameTimeCounter*NOISE_B_SPEED.xy,
+        uv * rotate2D(90 * RADIAN) + frameTimeCounter*NOISE_B_SPEED,
         NOISE_B_SCALE,
         NOISE_B_STRENGTH
     );
         
     float noiseC = perlin2D(
-        uv + frameTimeCounter*NOISE_C_SPEED.xy,
+        uv + frameTimeCounter*NOISE_C_SPEED,
         NOISE_C_SCALE,
         NOISE_C_STRENGTH
     );

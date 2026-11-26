@@ -7,7 +7,6 @@ uniform sampler2D depthtex0;
 
 uniform vec3 shadowLightPosition;
 uniform vec3 sunPosition;
-uniform float near;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -20,11 +19,8 @@ void main() {
     #ifdef GOD_RAYS_ENABLED
 
         vec3 sunScreenPos = viewToScreenPos(shadowLightPosition);
-        float depth = texture(depthtex0,texCoord).r;
-        vec3 viewPos = screenToViewPos(texCoord,depth);
-        vec2 sunScreenUV = sunScreenPos.xy;
 
-        vec2 marchDirection = (sunScreenUV - texCoord) / float(GOD_RAY_SAMPLES);
+        vec2 marchDirection = (sunScreenPos.xy - texCoord) / float(GOD_RAY_SAMPLES);
         vec2 marchPoint = texCoord;
         float accumulatedLight = 0.;
         float decay = 1.;

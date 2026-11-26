@@ -20,8 +20,6 @@ uniform sampler2D shadowtex1;
 
 uniform float nightVision;
 
-uniform vec3 cameraPosition;
-
 layout(location = 0) out vec4 fragColor;
 
 #include "/lib/space_transform.glsl"

@@ -4,8 +4,6 @@
     const int colortex3Format = RGBA16F;
 */
 
-#define IS_LIGHT_SOURCE 10001
-
 in vec2 texCoord;
 in vec2 lightCoord;
 in vec4 vertexColor;
