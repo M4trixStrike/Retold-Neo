@@ -1,0 +1,43 @@
+option.VIGNETTE_ENABLED = Winieta
+
+option.WIND_SWAY_ENABLED = Falowanie roślinności
+option.SWAY_STRENGTH = Siła falowania
+
+option.CLOUDS_ENABLED = Niestandardowe chmury
+option.CLOUD_SPEED = Prędkość chmur
+
+option.BRIGHTNESS = Jasność
+option.SHADOW_RESOLUTION = Rozdzielczość mapy cieni
+
+option.PBR_ENABLED = PBR
+option.SPECULAR_ENABLED = Odbicia lustrzane
+option.REFLECTIONS_ENABLED = Odbicia
+
+option.ENABLE_WATER_TEXTURE = Tekstura wody vanilla
+option.WATER_WAVES_ENABLED = Proceduralne fale
+option.WATER_SPECULAR_ENABLED = Odbicia lustrzane wody
+option.WATER_CAUSTICS_ENABLED = Kaustyka wody
+option.REFRACTION_STRENGTH = Siła refrakcji
+option.REFLECTION_DISTANCE_FADE = Zanikanie odbić z odległością
+
+option.RAY_MARCH_STEP_SIZE = Rozmiar kroku
+option.RAY_MARCH_STEP_AMOUNT = Liczba kroków
+option.MAX_BINARY_REFINES = Liczba uściśleń binarnych
+option.SSR_DEPTH = Maksymalna głębokość odbić
+
+option.GOD_RAYS_ENABLED = Promienie słoneczne
+option.GOD_RAY_SAMPLES = Próbki
+
+option.SPECULAR_SIZE = Rozmiar odbicia lustrzanego
+option.SPECULAR_SHARPNESS = Ostrość odbicia lustrzanego
+
+option.PROCEDURAL_NORMALS_ENABLED = Proceduralne normalne
+option.HEIGHT_SCALE = Modyfikator wysokości
+option.BEVEL_STRENGTH = Siła ścięcia krawędzi
+
+screen.Wind = Wiatr
+screen.Clouds = Chmury
+screen.Light = Oświetlenie
+screen.PBR = PBR
+screen.Water = Woda
+screen.Raymarching = Raymarching

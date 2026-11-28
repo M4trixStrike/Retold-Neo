@@ -1,0 +1,43 @@
+option.VIGNETTE_ENABLED = Vignette
+
+option.WIND_SWAY_ENABLED = Foliage sway
+option.SWAY_STRENGTH = Sway strength
+
+option.CLOUDS_ENABLED = Custom clouds
+option.CLOUD_SPEED = Clouds speed
+
+option.BRIGHTNESS = Brightness
+option.SHADOW_RESOLUTION = Shadow map resolution
+
+option.PBR_ENABLED = PBR
+option.SPECULAR_ENABLED = Specular highlights
+option.REFLECTIONS_ENABLED = Reflections
+
+option.ENABLE_WATER_TEXTURE = Vanilla water texture
+option.WATER_WAVES_ENABLED = Procedural waves
+option.WATER_SPECULAR_ENABLED = Water specular highlight
+option.WATER_CAUSTICS_ENABLED = Water caustics
+option.REFRACTION_STRENGTH = Refraction strength
+option.REFLECTION_DISTANCE_FADE = Reflection distance fade
+
+option.RAY_MARCH_STEP_SIZE = Step size
+option.RAY_MARCH_STEP_AMOUNT = Step count
+option.MAX_BINARY_REFINES = Binary refine count
+option.SSR_DEPTH = Max reflection depth
+
+option.GOD_RAYS_ENABLED = God rays
+option.GOD_RAY_SAMPLES = Samples
+
+option.SPECULAR_SIZE = Specular highlight size
+option.SPECULAR_SHARPNESS = Specular highlight sharpness
+
+option.PROCEDURAL_NORMALS_ENABLED = Procedural normals
+option.HEIGHT_SCALE = Height modifier
+option.BEVEL_STRENGTH = Bevel strength
+
+screen.Wind = Wind
+screen.Clouds = Clouds
+screen.Light = Light
+screen.PBR = PBR
+screen.Water = Water
+screen.Raymarching = Raymarching

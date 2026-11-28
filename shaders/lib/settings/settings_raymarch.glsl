@@ -1,8 +1,8 @@
-#define RAY_MARCH_STEP_SIZE 0.5
-#define RAY_MARCH_STEP_AMOUNT 256
+#define RAY_MARCH_STEP_SIZE 0.5 // [0.1 0.25 0.5 1.0 2.0]
+#define RAY_MARCH_STEP_AMOUNT 256 // [64 128 256 512 1024]
 
 #define SSR_FADE_X .05
 #define SSR_FADE_Y .25
 
-#define MAX_BINARY_REFINES 16
-#define SSR_DEPTH 3.
+#define MAX_BINARY_REFINES 16 // [2 4 8 16 32]
+#define SSR_DEPTH 3.0 // [0.5 1.0 1.5 2.0 2.5 3.0 3.5 4.0]

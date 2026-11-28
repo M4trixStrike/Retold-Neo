@@ -1,3 +1,3 @@
-#define SWAY_STRENGTH 1.
+#define SWAY_STRENGTH 1.0 // [0.5 1.0 1.5 2.0]
 
 #define WIND_SWAY_ENABLED

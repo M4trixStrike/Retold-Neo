@@ -97,11 +97,11 @@ void main() {
     terrainNormalData = vec4(surfaceNormal * 0.5 + 0.5, 1.0);
 
     #endif
-    // REFLECTIVITY - SPECULAR STRENGTH - FRESNEL FACTOR
+    // REFLECTIVITY - ROUGNESS - FRESNEL FACTOR
 
     #ifdef PBR_ENABLED
 
-    if(entityId == 10005) blockPbrData = vec4(.7,.8,.9,1.);
+    if(entityId == 10005) blockPbrData = vec4(.6,.8,.9,1.);
     else if(entityId == 10006) blockPbrData = vec4(.5,0.,.8,1.);
     else if(entityId == 10007) blockPbrData = vec4(.6,0.,.8,1.);
     else blockPbrData = vec4(0.);
