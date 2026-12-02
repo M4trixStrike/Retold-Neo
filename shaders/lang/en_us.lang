@@ -3,8 +3,7 @@ option.VIGNETTE_ENABLED = Vignette
 option.WIND_SWAY_ENABLED = Foliage sway
 option.SWAY_STRENGTH = Sway strength
 
-option.CLOUDS_ENABLED = Custom clouds
-option.CLOUD_SPEED = Clouds speed
+option.VOLUMETRIC_CLOUDS_ENABLED = Volumetric clouds
 
 option.BRIGHTNESS = Brightness
 option.SHADOW_RESOLUTION = Shadow map resolution

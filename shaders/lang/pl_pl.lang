@@ -3,8 +3,7 @@ option.VIGNETTE_ENABLED = Winieta
 option.WIND_SWAY_ENABLED = Falowanie roślinności
 option.SWAY_STRENGTH = Siła falowania
 
-option.CLOUDS_ENABLED = Niestandardowe chmury
-option.CLOUD_SPEED = Prędkość chmur
+option.VOLUMETRIC_CLOUDS_ENABLED = Chmury wolumetryczne
 
 option.BRIGHTNESS = Jasność
 option.SHADOW_RESOLUTION = Rozdzielczość mapy cieni

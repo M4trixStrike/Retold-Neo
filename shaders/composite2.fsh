@@ -1,72 +1,134 @@
 #version 330 compatibility
 
+const float sunPathRotation = 45;
+
 in vec2 texCoord;
 
-uniform vec3 cameraPosition;
-uniform float frameTimeCounter;
+uniform sampler2D colortex0; 
+uniform sampler2D colortex1; 
+uniform sampler2D colortex2; 
 
-uniform sampler2D colortex0;
-uniform sampler2D depthtex0;
+uniform sampler2D colortex4; 
+uniform sampler2D colortex5; 
+uniform sampler2D colortex6; 
+
+uniform sampler2D depthtex0; 
+uniform sampler2D depthtex1; 
+uniform sampler2D depthtex2; 
+uniform sampler2D shadowtex0; 
+uniform sampler2D shadowtex1;
+
+uniform float nightVision;
 
 layout(location = 0) out vec4 fragColor;
 
 #include "/lib/space_transform.glsl"
-#include "/lib/noise.glsl"
+#include "/lib/settings/settings_light.glsl"
 #include "/lib/gamma.glsl"
+#include "/lib/distort.glsl"
 #include "/lib/sky_state.glsl"
-#include "/lib/settings/settings_clouds.glsl"
 
-/*
-    const int colortex0Format = RGBA16F;
-*/
+float getShadow(vec2 uv, float depth, vec3 normal, vec2 lm, bool opaqueCastersOnly, SkyState sky){
+
+    float ndl = dot(normalize(shadowLightPosition), normal);
+
+    vec3 viewPos = screenToViewPos(uv, depth);
+    viewPos += normal * SHADOW_NORMAL_OFFSET_STRENGTH;
+    vec3 feetPlayerPos = (gbufferModelViewInverse * vec4(viewPos,1.)).xyz;
+    vec3 shadowViewPos = (shadowModelView * vec4(feetPlayerPos,1.)).xyz;
+    vec4 shadowClipPos = shadowProjection * vec4(shadowViewPos,1.);
+
+    // VOGEL DISK SAMPLING
+
+    float softShadow = 0.;
+    for(int s = 0; s < VOGEL_DISK_SAMPLES; s++){
+
+        float theta = 2.4 * float(s);
+        float r = sqrt(float(s) + .5) / sqrt(float(VOGEL_DISK_SAMPLES));
+        vec2 vogelOffset = r * vec2(sin(theta),cos(theta));
+        vogelOffset /= float(SHADOW_RESOLUTION);
+
+        vec4 vogShadowClipPos = shadowClipPos;
+        vogShadowClipPos.xy += vogelOffset;
+        vogShadowClipPos.xyz = distort(vogShadowClipPos.xyz);
+
+        vec3 vogShadowNdcPos = vogShadowClipPos.xyz / vogShadowClipPos.w;
+        vec3 vogShadowScreenPos = vogShadowNdcPos * .5 + .5;
+
+        float vogSampleDepth = opaqueCastersOnly
+            ? textureLod(shadowtex1, vogShadowScreenPos.xy, 0.).r
+            : textureLod(shadowtex0, vogShadowScreenPos.xy, 0.).r;
+
+        softShadow += step(vogShadowScreenPos.z, vogSampleDepth);
+    }
+
+    float rawShadow = softShadow / float(VOGEL_DISK_SAMPLES);
+
+    float shadowStrength = sky.isDay ? DAY_SHADOW_STRENGTH : NIGHT_SHADOW_STRENGTH;
+    float ndlFactor = smoothstep(0., .6, ndl);
+    float lit = rawShadow * ndlFactor;
+    float finalShadow = mix(shadowStrength, 1., lit);
+    finalShadow = mix(finalShadow, 1., lm.x);
+
+    return finalShadow;
+
+}
+
+vec3 getLight(vec2 lm, float shadow, SkyState sky){
+
+    vec3 directLightColor = sky.isDay ? mix(LIGHT_NIGHT,LIGHT_DAY,sky.dayWeight) : mix(LIGHT_DAY,LIGHT_NIGHT,sky.nightWeight);
+    vec3 directLight = max( 0.1, smoothstep(BRIGHTNESS_SCALE_FACTOR_A,BRIGHTNESS_SCALE_FACTOR_B,sky.currentCycle) ) * toLinear( directLightColor ) * lm.y;
+    directLight = mix(directLight,toLinear(NIGHT_VISION_TINT),nightVision);
+    vec3 ambientLight = toLinear(AMBIENT_LIGHT);
+
+    float blockLightContrastDay = 1. - smoothstep(.1,BLOCK_LIGHT_CONTRAST,max(0.,sky.dayCycle));
+    float blockLightStrength = mix(1.,blockLightContrastDay,pow(lm.y,2.));
+    vec3 blockLight = toLinear(BLOCK_LIGHT_COLOR) * lm.x * blockLightStrength;
+
+    return (directLight * shadow + ambientLight + blockLight) * BRIGHTNESS;
+
+}
 
 void main() {
 
-    vec3 textureColor = texture(colortex0, texCoord).rgb;
+    SkyState sky = getSkyState();
 
-    #ifdef CLOUDS_ENABLED
+    vec3 sceneColor = texture(colortex0, texCoord).rgb;
 
-    float sceneDepth = texture(depthtex0, texCoord).r;
+    float opaqueDepth = texture(depthtex1, texCoord).r;
+    float opaqueDepthNoHand = texture(depthtex2, texCoord).r;
 
-    if (sceneDepth < 1.0) {
-        fragColor.rgb = textureColor;
-        return;
+    if(opaqueDepth < 1.){
+
+        vec2 lm = texture(colortex1, texCoord).xy;
+        vec3 normal = normalize(texture(colortex2, texCoord).xyz * 2. - 1.);
+
+        bool isHand = opaqueDepthNoHand > opaqueDepth;
+        float shadow = isHand ? 1. : getShadow(texCoord, opaqueDepth, normal, lm, false, sky);
+
+        sceneColor *= getLight(lm, shadow, sky);
+
     }
 
-    vec3 viewPos  = screenToViewPos(texCoord, sceneDepth);
-    vec3 worldPos = viewToWorldPos(viewPos, cameraPosition);
-    vec3 rayDir   = normalize(worldPos - cameraPosition);
+    vec4 translucent = texture(colortex4, texCoord);
 
-    float t = (CLOUD_HEIGHT - cameraPosition.y) / rayDir.y;
+    if(translucent.a > 0.001){
 
-    if (t <= 0.0 || abs(rayDir.y) < 0.00001) {
-        fragColor.rgb = textureColor;
-        return;
+        vec4 tLightData = texture(colortex5, texCoord);
+        vec2 tLm = tLightData.xy;
+        bool tIsHand = tLightData.w < .75;
+        vec3 tNormal = normalize(texture(colortex6, texCoord).xyz * 2. - 1.);
+
+        float translucentDepth = texture(depthtex0, texCoord).r;
+
+        float tShadow = tIsHand ? 1. : getShadow(texCoord, translucentDepth, tNormal, tLm, true, sky);
+
+        vec3 translucentLit = translucent.rgb * getLight(tLm, tShadow, sky);
+
+        sceneColor = sceneColor * (1. - translucent.a) + translucentLit;
+
     }
 
-    vec3 planePos = cameraPosition + rayDir * t;
+    fragColor.rgb = sceneColor;
 
-    float w  = worley2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.002, 0.2);
-    float p1 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, .002, 1.);
-    float p2 = perlin2D(planePos.xz + vec2(frameTimeCounter) * CLOUD_SPEED, 0.004, .5);
-    float p3 = perlin2D(planePos.xz + vec2(frameTimeCounter) * -CLOUD_SPEED, 0.008, .25);
-
-    float finalNoise = clamp(w + p1 + p2 + p3, 0., 1.);
-
-    SkyState state = getSkyState();
-    float dayAmount  = smoothstep(0.0, CLOUD_DAY_RAMP, state.dayCycle); // 0 when sun is at/below horizon
-    float visibility = mix(CLOUD_NIGHT_OPACITY, 1.0, dayAmount);
-    finalNoise *= visibility;
-
-    vec3 skyboxColor = mix(textureColor, vec3(1.), finalNoise);
-
-    float fade = smoothstep(0.0, 0.15, abs(rayDir.y));
-
-    fragColor.rgb = mix(textureColor, skyboxColor, fade);
-
-    #else
-
-    fragColor.rgb = textureColor;
-
-    #endif
 }

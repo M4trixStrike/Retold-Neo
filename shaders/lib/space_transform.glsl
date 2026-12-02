@@ -19,6 +19,14 @@ vec3 screenToViewPos(vec2 uv, float depth){
 
 }
 
+vec3 screenToPlayerEyePos(vec2 uv, float depth){
+
+    vec3 viewPos = screenToViewPos(uv,depth);
+    vec3 eyePlayerPos = mat3(gbufferModelViewInverse) * viewPos;
+    return eyePlayerPos;
+
+}
+
 vec3 viewToScreenPos(vec3 viewPos){
 
     vec3 ndcPos = projectAndDivide(gbufferProjection,viewPos);
