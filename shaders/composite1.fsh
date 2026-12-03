@@ -21,13 +21,6 @@ layout(location = 0) out vec4 fragColor;
     const int colortex0Format = RGBA16F;
 */
 
-struct Ray{
-
-    vec3 origin;
-    vec3 direction;
-
-};
-
 bool isBetweenSlabs(vec3 worldPos){
 
     return worldPos.y > SLAB_Y_START && worldPos.y < SLAB_Y_END;
@@ -63,17 +56,18 @@ void main() {
 
     SkyState sky_state = getSkyState();
 
-    vec3 eyePlayerPos = screenToPlayerEyePos(texCoord, sceneDepth);
+    vec3 slabRayDir = normalize(screenToPlayerEyePos(texCoord, sceneDepth));
 
-    Ray slabRay = Ray(vec3(0.), normalize(eyePlayerPos));
-
-    float tMin = (SLAB_Y_START - cameraPosition.y) / slabRay.direction.y;
-    float tMax = (SLAB_Y_END - cameraPosition.y) / slabRay.direction.y;
+    float tMin = (SLAB_Y_START - cameraPosition.y) / slabRayDir.y;
+    float tMax = (SLAB_Y_END - cameraPosition.y) / slabRayDir.y;
 
     float tEnter = max(min(tMin, tMax), 0.);
     float tExit = max(tMin, tMax);
 
-    if(tExit <= tEnter || sceneDepth < 1. || tEnter >= CLOUD_FADE_END){
+    vec3 approxMarchPoint = slabRayDir * tEnter;
+    vec3 viewPos = screenToViewPos(texCoord,sceneDepth);
+
+    if(tExit <= tEnter || tEnter >= CLOUD_FADE_END || length(approxMarchPoint) > length(viewPos)){
         fragColor.rgb = textureColor;
         return;
     }
@@ -92,7 +86,7 @@ void main() {
 
         if(t > tExit) break;
 
-        vec3 worldPos = cameraPosition + slabRay.direction * t;
+        vec3 worldPos = cameraPosition + slabRayDir * t;
 
         if(!isBetweenSlabs(worldPos)) break;
 
